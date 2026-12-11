@@ -1,0 +1,16 @@
+[
+  {
+    "timestamp": "2026-12-12 00:40:23 CST",
+    "label": "Cycle-0-Launch",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 2106,
+    "new_alerts_count": 0,
+    "gigs_total": 15,
+    "gigs_matched": 15,
+    "tests_ok": true,
+    "test_summary": "8 passed in 0.05s",
+    "assets_ok": true,
+    "missing_assets": []
+  }
+]

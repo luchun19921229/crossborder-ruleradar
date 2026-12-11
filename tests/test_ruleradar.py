@@ -312,3 +312,25 @@ def test_excel_reconcile_starter(tmp_path: Path) -> None:
     assert diff_ids == {"ORD-2", "ORD-3", "ORD-4"}
     assert out_csv.exists()
     assert out_md.exists()
+
+
+def test_live_gig_scorer_and_media_assets() -> None:
+    import importlib.util
+    import sys
+
+    repo_root = Path(__file__).resolve().parent.parent
+    mod_path = repo_root / "scripts" / "scout_live_gigs.py"
+    spec = importlib.util.spec_from_file_location("scout_live_gigs", mod_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["scout_live_gigs"] = mod
+    spec.loader.exec_module(mod)
+
+    score, matched, quote = mod.score_gig_topic(
+        "急求 Python 跨境 Shopify 订单与 Stripe 对账 CSV 脚本",
+        "需要自动输出差异报表",
+    )
+    assert score >= 15
+    assert "shopify" in matched
+    assert "对账" in matched
+    assert quote == "¥599"

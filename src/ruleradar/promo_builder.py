@@ -312,6 +312,24 @@ def build_promo_studio(items: list[AnalyzedItem], config: dict, owner_dir: Path)
       const el = document.getElementById(id);
       copyTextWithFallback(el.value, '已复制发布文案，可直接粘贴到小红书/闲鱼！');
     }}
+    (function applyCardCaptureMode() {{
+      const params = new URLSearchParams(window.location.search);
+      const cardNum = parseInt(params.get('card') || '', 10);
+      if (!cardNum || cardNum < 1) return;
+      const cards = document.querySelectorAll('.cover-card');
+      const target = cards[cardNum - 1];
+      if (!target) return;
+      document.body.style.padding = '0';
+      document.body.style.margin = '0';
+      document.body.innerHTML = '';
+      target.style.width = '360px';
+      target.style.maxWidth = '360px';
+      target.style.height = '480px';
+      target.style.minHeight = '480px';
+      target.style.borderRadius = '0';
+      target.style.boxShadow = 'none';
+      document.body.appendChild(target);
+    }})();
   </script>
 </body>
 </html>
