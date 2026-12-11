@@ -1,0 +1,28 @@
+{
+  "brand_name": "RuleRadar 出海合规哨兵",
+  "tagline": "每日自动盯紧 Shopify / Stripe / Amazon SP-API / WooCommerce 官方变更，17:30 准时推送「受影响角色 · 截止日期 · 三步验证清单」到您的飞书/企微群",
+  "pricing_individual": {
+    "name": "独立站卖家专业版",
+    "price": "¥399/年",
+    "badge": "适合 DTC 独立站团队",
+    "features": [
+      "每日 17:30 邮箱 / 企微精华日报准时送达",
+      "6 大核心跨境官方源 24h 自动去重巡检",
+      "全量历史规则变更检索看板 + 一键跳转官方原文",
+      "红/黄/蓝三色风险分级，3 分钟完成当日排查"
+    ]
+  },
+  "pricing_agency": {
+    "name": "建站代运营 / ERP 服务商白标版",
+    "price": "¥1,299/年",
+    "badge": "1 单回本 · 团队/服务商首选",
+    "features": [
+      "直连贵司专属飞书 / 企业微信群机器人 Webhook 实时告警",
+      "支持定制增加特定 SaaS / 物流 / 税务官方监控源",
+      "客户合规周报 Markdown 一键导出与白标交付授权",
+      "含 Shopify API 废弃 & Checkout 升级专项提前预警"
+    ]
+  },
+  "contact_wechat": "请替换为您的微信号（如：RuleRadar_VIP）",
+  "cta_note": "支持先免费试听 3 天贵司群推送，确认每天都能抓到真更新再付费。"
+}

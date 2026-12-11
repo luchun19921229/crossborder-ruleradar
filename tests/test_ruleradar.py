@@ -1,0 +1,156 @@
+"""Unit tests for RuleRadar core modules."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from ruleradar.analyzer import analyze_heuristic, extract_deadline
+from ruleradar.fetcher import parse_feed_xml
+from ruleradar.models import AnalyzedItem, FeedSource, RawFeedItem, RuleImpactCard
+from ruleradar.notifier import build_feishu_payload, build_wecom_payload, render_daily_digest_markdown
+from ruleradar.site_builder import build_static_site
+from ruleradar.storage import RadarStorage
+
+
+SAMPLE_RSS = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Shopify Dev</title>
+    <item>
+      <title>Breaking: Checkout API 2026-04 deprecation notice</title>
+      <link>https://shopify.dev/changelog/checkout-2026</link>
+      <guid>shopify-2026-04-dep</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <description>&lt;p&gt;Apps must migrate before 2026-04-01 to avoid breaking checkout scripts.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
+"""
+
+SAMPLE_ATOM = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>SP-API Releases</title>
+  <entry>
+    <id>tag:github.com,2008:Repository/123/v2.1.0</id>
+    <updated>2026-12-09T08:30:00Z</updated>
+    <link rel="alternate" href="https://github.com/amzn/selling-partner-api-models/releases/tag/v2.1.0" />
+    <title>Release v2.1.0 Orders API update</title>
+    <content type="html">&lt;p&gt;Updated tax compliance fields for EU orders.&lt;/p&gt;</content>
+  </entry>
+</feed>
+"""
+
+
+def test_parse_rss_and_atom() -> None:
+    rss_src = FeedSource(
+        id="shopify_dev",
+        name="Shopify Dev",
+        platform="Shopify",
+        category="API",
+        url="https://shopify.dev/changelog/feed.xml",
+    )
+    rss_items = parse_feed_xml(SAMPLE_RSS, rss_src, limit=5)
+    assert len(rss_items) == 1
+    assert rss_items[0].published_at == "2026-12-10"
+    assert "must migrate before 2026-04-01" in rss_items[0].summary_raw
+
+    atom_src = FeedSource(
+        id="amazon_sp_api",
+        name="Amazon SP-API",
+        platform="Amazon SP-API",
+        category="API",
+        url="https://github.com/amzn/selling-partner-api-models/releases.atom",
+    )
+    atom_items = parse_feed_xml(SAMPLE_ATOM, atom_src, limit=5)
+    assert len(atom_items) == 1
+    assert atom_items[0].published_at == "2026-12-09"
+    assert atom_items[0].link.endswith("v2.1.0")
+
+
+def test_heuristic_analyzer_and_deadline() -> None:
+    raw = RawFeedItem(
+        item_id="abc123",
+        source_id="shopify_dev",
+        platform="Shopify",
+        title="Breaking: Checkout API deprecation",
+        link="https://shopify.dev/changelog/test",
+        published_at="2026-12-10",
+        summary_raw="Mandatory migration required before 2026-06-30 for all public apps.",
+    )
+    assert extract_deadline(raw.summary_raw) == "2026-06-30"
+    card = analyze_heuristic(raw)
+    assert card.severity == "critical"
+    assert card.deadline == "2026-06-30"
+    assert len(card.verification_steps_zh) == 3
+
+
+def test_sqlite_dedup_and_snapshot(tmp_path: Path) -> None:
+    storage = RadarStorage(
+        db_path=tmp_path / "radar.db",
+        snapshot_path=tmp_path / "latest.json",
+    )
+    item = AnalyzedItem(
+        item_id="id_1",
+        source_id="stripe_blog",
+        platform="Stripe",
+        title="Stripe Security Advisory",
+        link="https://stripe.com/blog/test",
+        published_at="2026-12-10",
+        summary_raw="PCI update",
+        analysis=RuleImpactCard(
+            severity="critical",
+            title_zh="Stripe 安全合规更新",
+            affected_roles=["跨境收单与财务"],
+            deadline="2026-12-31",
+            impact_summary_zh="请检查收单接口版本。",
+            verification_steps_zh=["核对密钥", "检查 Webhook"],
+            tags=["安全与权限"],
+        ),
+        analyzer_mode="heuristic",
+    )
+    assert not storage.has_item("id_1")
+    storage.upsert_items([item])
+    assert storage.has_item("id_1")
+    loaded = storage.load_snapshot()
+    assert len(loaded) == 1
+    assert loaded[0].analysis.title_zh == "Stripe 安全合规更新"
+
+
+def test_notifiers_and_site_builder(tmp_path: Path) -> None:
+    item = AnalyzedItem(
+        item_id="id_2",
+        source_id="woocommerce_dev",
+        platform="WooCommerce",
+        title="WooCommerce 9.5 Release",
+        link="https://developer.woocommerce.com/test",
+        published_at="2026-12-11",
+        summary_raw="Checkout blocks improvements.",
+        analysis=RuleImpactCard(
+            severity="warning",
+            title_zh="WooCommerce 结账区块行为调整",
+            affected_roles=["WooCommerce独立站卖家"],
+            deadline="立即生效 / 持续关注",
+            impact_summary_zh="建议检查结账页兼容。",
+            verification_steps_zh=["备份站点", "升级测试"],
+            tags=["结账与支付"],
+        ),
+        analyzer_mode="curated",
+    )
+    feishu = build_feishu_payload([item], portal_url="https://example.com")
+    assert feishu["msg_type"] == "interactive"
+    wecom = build_wecom_payload([item])
+    assert wecom["msgtype"] == "markdown"
+    md = render_daily_digest_markdown([item], "2026-12-11")
+    assert "WooCommerce 结账区块行为调整" in md
+
+    out_html = build_static_site(
+        [item],
+        config={"brand_name": "RuleRadar Test", "pricing_individual": {"price": "¥399/年"}},
+        dist_dir=tmp_path / "dist",
+    )
+    html_text = out_html.read_text(encoding="utf-8")
+    assert "RuleRadar Test" in html_text
+    assert "¥399/年" in html_text
+    assert "WooCommerce 结账区块行为调整" in html_text
+    assert (tmp_path / "dist" / "daily-digest.md").exists()
+    assert (tmp_path / "dist" / "feed.json").exists()
