@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ruleradar.calculator_builder import build_calculator_page
 from ruleradar.gig_kit_builder import build_gig_kit
+from ruleradar.html_common import CLIPBOARD_JS, COMMON_CSS, escape_json_for_script, render_topbar
 from ruleradar.models import AnalyzedItem
 from ruleradar.notifier import render_daily_digest_markdown
 from ruleradar.portfolio_builder import build_portfolio_page
@@ -16,14 +17,13 @@ from ruleradar.promo_builder import build_promo_studio
 from ruleradar.sources import DEFAULT_SOURCES
 
 
-def _escape_json_for_script(data: object) -> str:
-    """Safely serialize JSON for inline <script> tag embedding."""
-    raw = json.dumps(data, ensure_ascii=False)
-    return raw.replace("</", "<\\/")
-
-
-def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -> Path:
-    """Generate dist/index.html, dist/feed.json, and dist/daily-digest.md."""
+def build_static_site(
+    items: list[AnalyzedItem],
+    config: dict,
+    dist_dir: Path,
+    revenue_summary: dict | None = None,
+) -> Path:
+    """Generate dist/index.html, calculator, portfolio, feed.json, daily-digest.md, and owner pages."""
     dist_dir.mkdir(parents=True, exist_ok=True)
     generated_at = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M %Z")
     generated_date = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
@@ -74,61 +74,7 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{brand_name} — 海外独立站与支付平台规则变更监控看板</title>
   <style>
-    :root {{
-      --bg: #0b1020;
-      --surface: #121931;
-      --surface-2: #192242;
-      --border: #27345e;
-      --text: #eef2ff;
-      --muted: #98a6cc;
-      --primary: #5b8cff;
-      --primary-glow: rgba(91, 140, 255, 0.18);
-      --critical: #ff5d6c;
-      --critical-bg: rgba(255, 93, 108, 0.14);
-      --warning: #ffb84d;
-      --warning-bg: rgba(255, 184, 77, 0.14);
-      --info: #4dd4ac;
-      --info-bg: rgba(77, 212, 172, 0.14);
-      --radius: 14px;
-    }}
-    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #172347 0%, var(--bg) 52%);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }}
-    a {{ color: #8ab4ff; text-decoration: none; }}
-    a:hover {{ text-decoration: underline; }}
-    .container {{ max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }}
-    .topbar {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding: 12px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }}
-    .nav-links {{ display: flex; gap: 10px; flex-wrap: wrap; }}
-    .nav-link {{
-      padding: 7px 14px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      border: 1px solid transparent;
-    }}
-    .nav-link.active, .nav-link:hover {{
-      background: var(--primary-glow);
-      color: #fff;
-      border-color: rgba(91,140,255,0.4);
-      text-decoration: none;
-    }}
+    {COMMON_CSS}
     .hero {{
       background: linear-gradient(135deg, rgba(91,140,255,0.16), rgba(77,212,172,0.08));
       border: 1px solid var(--border);
@@ -155,23 +101,6 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     .hero h1 {{ font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }}
     .hero p {{ color: var(--muted); max-width: 720px; font-size: 15px; }}
     .hero-actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
-    .btn {{
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }}
-    .btn:hover {{ border-color: var(--primary); transform: translateY(-1px); }}
-    .btn-primary {{
-      background: linear-gradient(135deg, #4b7bec, #3867d6);
-      border-color: #5b8cff;
-      color: #fff;
-    }}
     .stats-grid {{
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -328,28 +257,6 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     .plan-card.featured {{ border-color: var(--primary); box-shadow: 0 0 0 1px rgba(91,140,255,0.35); }}
     .plan-price {{ font-size: 30px; font-weight: 800; color: #fff; }}
     .plan-card ul {{ padding-left: 18px; color: #dbe3ff; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }}
-    .modal-backdrop {{
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 18, 0.78);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }}
-    .modal-backdrop.open {{ display: flex; }}
-    .modal {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      max-width: 560px;
-      width: 100%;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }}
     .feishu-preview {{
       background: #fff;
       color: #1f2329;
@@ -377,14 +284,7 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
 </head>
 <body>
   <div class="container">
-    <nav class="topbar">
-      <strong>{brand_name}</strong>
-      <div class="nav-links">
-        <a class="nav-link active" href="./index.html">📡 合规预警看板</a>
-        <a class="nav-link" href="./calculator.html">🧮 独立站毛利&拒付生死线计算器</a>
-        <a class="nav-link" href="./portfolio.html">⚡ 24h 极速定制与作品集</a>
-      </div>
-    </nav>
+    {render_topbar(str(config.get("brand_name", "RuleRadar 出海合规哨兵")), "index")}
 
     <header class="hero">
       <div>
@@ -514,7 +414,7 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
   </div>
 
   <script>
-    const ITEMS = {_escape_json_for_script(items_json)};
+    const ITEMS = {escape_json_for_script(items_json)};
     let activePlatform = 'ALL';
     let activeSeverity = 'ALL';
     let activeRole = 'ALL';
@@ -629,34 +529,7 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
       document.getElementById(id).classList.remove('open');
     }}
 
-    function copyTextWithFallback(text, successMsg) {{
-      if (navigator.clipboard && window.isSecureContext) {{
-        navigator.clipboard.writeText(text).then(
-          () => alert(successMsg),
-          () => fallbackExecCopy(text, successMsg)
-        );
-      }} else {{
-        fallbackExecCopy(text, successMsg);
-      }}
-    }}
-    function fallbackExecCopy(text, successMsg) {{
-      try {{
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) {{
-          alert(successMsg);
-          return;
-        }}
-      }} catch (e) {{}}
-      window.prompt('当前浏览器限制自动复制，请长按全选下方微信号：', text);
-    }}
+    {CLIPBOARD_JS}
 
     function copyContactWechat() {{
       const txt = document.getElementById('wxContactId').textContent;
@@ -703,5 +576,5 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     build_portfolio_page(config=config, dist_dir=dist_dir)
     owner_dir = dist_dir.parent / "owner"
     build_promo_studio(items=items, config=config, owner_dir=owner_dir)
-    build_gig_kit(config=config, owner_dir=owner_dir)
+    build_gig_kit(config=config, owner_dir=owner_dir, revenue_summary=revenue_summary)
     return out_html

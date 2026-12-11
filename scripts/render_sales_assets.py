@@ -12,8 +12,12 @@ import threading
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "trial_run_24h" / "assets"
-CHROMIUM = "/opt/homebrew/bin/chromium"
-FFMPEG = "/opt/homebrew/bin/ffmpeg"
+CHROMIUM = (
+    shutil.which("chromium")
+    or shutil.which("google-chrome")
+    or "/opt/homebrew/bin/chromium"
+)
+FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -99,7 +103,7 @@ def main() -> int:
         ]
         demo_paths: list[Path] = []
         for url, out_path in demos:
-            _capture_png(url, out_path, width=1440, height=900, scale=1)
+            _capture_png(url, out_path, width=1440, height=1100, scale=1)
             print(f"✅ Demo PNG : {out_path.name} ({out_path.stat().st_size} B)")
             demo_paths.append(out_path)
 

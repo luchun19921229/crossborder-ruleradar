@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 from ruleradar.models import AnalyzedItem
@@ -17,7 +18,7 @@ def sort_items(items: list[AnalyzedItem]) -> list[AnalyzedItem]:
     return sorted(
         items,
         key=lambda x: (
-            -int(x.published_at.replace("-", "")[:8] or "0"),
+            -int(re.sub(r"[^0-9]", "", x.published_at)[:8] or "0"),
             _SEVERITY_ORDER.get(x.analysis.severity, 9),
             x.platform,
         ),
@@ -61,6 +62,19 @@ class RadarStorage:
                 (item_id,),
             ).fetchone()
             return row is not None
+
+    def seed_from_snapshot(self) -> int:
+        """Populate empty SQLite store from snapshot JSON so curated items are preserved."""
+        with self._connect() as conn:
+            count_row = conn.execute("SELECT COUNT(*) FROM items").fetchone()
+            existing_count = int(count_row[0]) if count_row else 0
+        if existing_count > 0 or not self.snapshot_path.exists():
+            return 0
+        raw = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
+        items = [AnalyzedItem.model_validate(obj) for obj in raw]
+        if items:
+            self.upsert_items(items)
+        return len(items)
 
     def upsert_items(self, items: list[AnalyzedItem]) -> None:
         """Insert or update items in SQLite and refresh JSON snapshot."""

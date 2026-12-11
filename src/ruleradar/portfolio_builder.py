@@ -5,16 +5,25 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
+from ruleradar.html_common import CLIPBOARD_JS, COMMON_CSS, get_sku, render_topbar
+
 
 def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
-    """Generate dist/portfolio.html showcasing live demos and fixed-price 24h custom SKUs."""
+    """Generate dist/portfolio.html showcasing live demos and unified config.json SKUs."""
     dist_dir.mkdir(parents=True, exist_ok=True)
-    brand_name = html.escape(str(config.get("brand_name", "RuleRadar 出海合规哨兵")))
+    raw_brand = str(config.get("brand_name", "RuleRadar 出海合规哨兵"))
+    brand_name = html.escape(raw_brand)
     contact_wechat = html.escape(str(config.get("contact_wechat", "RuleRadar_VIP")))
     qr_image = html.escape(str(config.get("payment_qr_image", "./qr-pay.png")))
     cta_note = html.escape(
         str(config.get("cta_note", "先出可运行 Demo 录屏确认效果再付款，不画饼、不乱加价。"))
     )
+
+    p_agency = html.escape(str((config.get("pricing_agency") or {}).get("price", "¥1,299/年")))
+    sku_visual = get_sku(config, "visual_pack", "¥99/套")
+    sku_report = get_sku(config, "report_199", "¥199/份")
+    sku_299 = get_sku(config, "custom_299", "¥299 一口价")
+    sku_599 = get_sku(config, "custom_599", "¥599 一口价")
 
     doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -23,55 +32,7 @@ def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>24h 极速定制与作品集 — {brand_name}</title>
   <style>
-    :root {{
-      --bg: #0b1020;
-      --surface: #121931;
-      --surface-2: #192242;
-      --border: #27345e;
-      --text: #eef2ff;
-      --muted: #98a6cc;
-      --primary: #5b8cff;
-      --primary-glow: rgba(91, 140, 255, 0.18);
-      --info: #4dd4ac;
-      --warning: #ffb84d;
-      --radius: 14px;
-    }}
-    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top right, #172347 0%, var(--bg) 52%);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }}
-    a {{ color: #8ab4ff; text-decoration: none; }}
-    .container {{ max-width: 1180px; margin: 0 auto; padding: 22px 20px 80px; }}
-    .topbar {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding: 12px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }}
-    .nav-links {{ display: flex; gap: 10px; flex-wrap: wrap; }}
-    .nav-link {{
-      padding: 7px 14px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      border: 1px solid transparent;
-    }}
-    .nav-link.active, .nav-link:hover {{
-      background: var(--primary-glow);
-      color: #fff;
-      border-color: rgba(91,140,255,0.4);
-    }}
+    {COMMON_CSS}
     .hero {{
       background: linear-gradient(135deg, rgba(91,140,255,0.16), rgba(77,212,172,0.08));
       border: 1px solid var(--border);
@@ -116,66 +77,12 @@ def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
     }}
     .price {{ font-size: 28px; font-weight: 800; color: #fff; }}
     .card ul {{ padding-left: 18px; color: #dbe3ff; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }}
-    .btn {{
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      text-align: center;
-      margin-top: auto;
-    }}
-    .btn-primary {{
-      background: linear-gradient(135deg, #4b7bec, #3867d6);
-      border-color: #5b8cff;
-      color: #fff;
-    }}
-    .modal-backdrop {{
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 18, 0.78);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }}
-    .modal-backdrop.open {{ display: flex; }}
-    .modal {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      max-width: 520px;
-      width: 100%;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }}
-    .meta-box {{
-      background: var(--surface-2);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }}
+    .card .btn {{ margin-top: auto; }}
   </style>
 </head>
 <body>
   <div class="container">
-    <nav class="topbar">
-      <strong>{brand_name}</strong>
-      <div class="nav-links">
-        <a class="nav-link" href="./index.html">📡 合规预警看板</a>
-        <a class="nav-link" href="./calculator.html">🧮 独立站毛利&拒付生死线计算器</a>
-        <a class="nav-link active" href="./portfolio.html">⚡ 24h 极速定制与作品集</a>
-      </div>
-    </nav>
+    {render_topbar(raw_brand, "portfolio")}
 
     <header class="hero">
       <span class="badge">先跑出可验证 Demo 录屏 · 满意再付款 · 交付完整源码</span>
@@ -199,66 +106,66 @@ def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
       </div>
     </section>
 
-    <h2 class="section-title">二、一口价透明接单菜单（24 小时极速交付）</h2>
+    <h2 class="section-title">二、一口价透明接单菜单（单一数据源统一报价 · 24 小时交付）</h2>
     <section class="grid-3">
       <div class="card">
-        <span class="badge">多模态素材 · 10分钟打样</span>
-        <h3>英文产品宣传短视频 + 配音 / 8K透明抠图</h3>
-        <div class="price">¥99 / ¥199</div>
+        <span class="badge">多模态素材 · 先看水印小样</span>
+        <h3>英文产品宣传短视频 + 配音 / 4K透明抠图套组</h3>
+        <div class="price">{html.escape(sku_visual['price'])}</div>
         <ul>
-          <li>¥99：15秒电影级英文场景产品短视频 + 自然人声配音</li>
-          <li>¥199：3条多镜头短视频 + 5张 4K 电商场景图/透明PNG抠图</li>
+          <li>{html.escape(sku_visual['desc'])}</li>
+          <li>先出 720P 带水印预览图/样片确认主体不变形</li>
           <li>适配 TikTok / Reels / 独立站首屏动效展示</li>
         </ul>
-        <button class="btn" onclick="openQuoteModal('英文产品短视频/商拍素材 (¥99/¥199)')">发产品图打样</button>
+        <button class="btn" onclick="openQuoteModal('英文产品短视频/商拍素材 ({html.escape(sku_visual['price'])})')">发产品图打样</button>
       </div>
 
       <div class="card">
         <span class="badge">一手英文深研 · 24h交付</span>
         <h3>海外竞品 / 细分品类 / 平台合规深度调研报告</h3>
-        <div class="price">¥199 / 份</div>
+        <div class="price">{html.escape(sku_report['price'])}</div>
         <ul>
-          <li>针对指定海外独立站竞品、定价策略或平台新规出深度研报</li>
+          <li>{html.escape(sku_report['desc'])}</li>
           <li>全部附带一手英文官方或原文参考链接，杜绝空话编造</li>
           <li>交付 Markdown + 网页版可检索简报</li>
         </ul>
-        <button class="btn" onclick="openQuoteModal('海外竞品/合规深度调研报告 (¥199)')">提交调研主题</button>
+        <button class="btn" onclick="openQuoteModal('海外竞品/合规深度调研报告 ({html.escape(sku_report['price'])})')">提交调研主题</button>
       </div>
 
       <div class="card featured">
         <span class="badge">最高频爆款 · 一口价</span>
         <h3>单源监控爬虫 + 飞书/企微群自动告警脚本</h3>
-        <div class="price">¥299 一口价</div>
+        <div class="price">{html.escape(sku_299['price'])}</div>
         <ul>
-          <li>盯紧指定竞品价格、库存、上新或海外公告页面变动</li>
-          <li>内置去重对比与飞书/企业微信群自动告警推送</li>
+          <li>{html.escape(sku_299['desc'])}</li>
+          <li>剥离动态脚本杂讯并先验证推群成功率</li>
           <li>先看跑通录屏再确认收款，交付完整 Python 源码</li>
         </ul>
-        <button class="btn btn-primary" onclick="openQuoteModal('单源监控与群告警脚本 (¥299一口价)')">10分钟评估需求</button>
+        <button class="btn btn-primary" onclick="openQuoteModal('单源监控与群告警脚本 ({html.escape(sku_299['price'])})')">10分钟评估需求</button>
       </div>
 
       <div class="card featured">
         <span class="badge">财务/运营减负 · 一口价</span>
         <h3>多表财务对账清洗 / 定制 Web 计算器工具</h3>
-        <div class="price">¥599 一口价</div>
+        <div class="price">{html.escape(sku_599['price'])}</div>
         <ul>
-          <li>自动比对店铺订单表 vs Stripe/PayPal 流水，秒出差异表</li>
-          <li>或按贵司业务公式定制专属网页端报价/毛利计算器</li>
+          <li>{html.escape(sku_599['desc'])}</li>
+          <li>支持 GBK/UTF-8 自动适配、自定义列名与货币符号容错</li>
           <li>先用脱敏样本跑出结果录屏验收，再付全款交源码</li>
         </ul>
-        <button class="btn btn-primary" onclick="openQuoteModal('多表自动对账/Web工具定制 (¥599一口价)')">发脱敏字段评估</button>
+        <button class="btn btn-primary" onclick="openQuoteModal('多表自动对账/Web工具定制 ({html.escape(sku_599['price'])})')">发脱敏字段评估</button>
       </div>
 
       <div class="card">
         <span class="badge">早鸟前5席 · 原价 ¥2,499/年</span>
         <h3>RuleRadar 建站服务商白标合规哨兵</h3>
-        <div class="price">¥1,299 / 年</div>
+        <div class="price">{p_agency}</div>
         <ul>
           <li>直连贵司或客户飞书/企微群（包 3 分钟远程代配）</li>
-          <li>每天 17:30 准时推 9 大跨境平台高危更新与排查话术</li>
+          <li>每天 17:30 仅增量推送最新高危更新与排查话术</li>
           <li>附带周报导出，帮你给大客户多一项高价值运维交付</li>
         </ul>
-        <button class="btn" onclick="openQuoteModal('RuleRadar 白标合规哨兵 (¥1,299/年)')">开通企业群推送</button>
+        <button class="btn" onclick="openQuoteModal('RuleRadar 白标合规哨兵 ({p_agency})')">开通企业群推送</button>
       </div>
     </section>
   </div>
@@ -285,34 +192,7 @@ def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
   </div>
 
   <script>
-    function copyTextWithFallback(text, successMsg) {{
-      if (navigator.clipboard && window.isSecureContext) {{
-        navigator.clipboard.writeText(text).then(
-          () => alert(successMsg),
-          () => fallbackExecCopy(text, successMsg)
-        );
-      }} else {{
-        fallbackExecCopy(text, successMsg);
-      }}
-    }}
-    function fallbackExecCopy(text, successMsg) {{
-      try {{
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) {{
-          alert(successMsg);
-          return;
-        }}
-      }} catch (e) {{}}
-      window.prompt('当前浏览器限制自动复制，请长按全选下方微信号：', text);
-    }}
+    {CLIPBOARD_JS}
     function openQuoteModal(title) {{
       if (title) document.getElementById('quoteTitle').textContent = title;
       document.getElementById('quoteModal').classList.add('open');

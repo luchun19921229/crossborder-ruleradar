@@ -78,15 +78,25 @@ def run_monitor_dry_run() -> dict:
         ROOT / "gig_templates" / "price_monitor_starter.py",
     )
     target_url = "https://shopify.dev/changelog/feed.xml"
-    first_changed = mod.run_once(target_url, state_file, pattern=r"Shopify[^\s<]{0,20}|202[67]-\d{2}")
-    second_changed = mod.run_once(target_url, state_file, pattern=r"Shopify[^\s<]{0,20}|202[67]-\d{2}")
-    assert first_changed is True, "First monitor snapshot should trigger initial change"
+    baseline_changed = mod.run_once(
+        target_url,
+        state_file,
+        pattern=r"Shopify[^\s<]{0,20}|202[67]-\d{2}",
+        alert_on_init=False,
+    )
+    second_changed = mod.run_once(
+        target_url,
+        state_file,
+        pattern=r"Shopify[^\s<]{0,20}|202[67]-\d{2}",
+        alert_on_init=False,
+    )
+    assert baseline_changed is False, "Initial baseline capture should stay silent when alert_on_init=False"
     assert second_changed is False, "Second immediate pass should report no change"
     import json
     state_data = json.loads(state_file.read_text(encoding="utf-8"))
     assert len(state_data.get("matches", [])) > 0, "Expected non-empty regex matches"
-    print(f"✅ Dry-Run 2 (Webpage Monitor): pass1=changed(True), pass2=idempotent(False) -> {state_file.name}")
-    return {"first_changed": first_changed, "second_changed": second_changed}
+    print(f"✅ Dry-Run 2 (Webpage Monitor): baseline=silent(False), pass2=idempotent(False) -> {state_file.name}")
+    return {"baseline_changed": baseline_changed, "second_changed": second_changed}
 
 
 def main() -> int:

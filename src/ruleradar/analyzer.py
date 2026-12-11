@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import time
 
 from ruleradar.models import AnalyzedItem, AnalyzerMode, RawFeedItem, RuleImpactCard, SeverityLevel
 
@@ -161,34 +162,50 @@ def analyze_with_gemini(item: RawFeedItem, api_key: str, model: str | None = Non
         f"原文链接: {item.link}\n"
         f"原文摘要: {item.summary_raw}\n"
     )
-    interaction = client.interactions.create(
-        model=target_model,
-        input=prompt,
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": RuleImpactCard.model_json_schema(),
-        },
-        store=False,
-    )
-    if not interaction.output_text:
-        raise ValueError("Gemini returned empty output_text")
-    return RuleImpactCard.model_validate_json(interaction.output_text)
+    for attempt in range(2):
+        try:
+            interaction = client.interactions.create(
+                model=target_model,
+                input=prompt,
+                response_format={
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": RuleImpactCard.model_json_schema(),
+                },
+                store=False,
+            )
+            if not interaction.output_text:
+                raise ValueError("Gemini returned empty output_text")
+            return RuleImpactCard.model_validate_json(interaction.output_text)
+        except Exception:
+            if attempt == 0:
+                time.sleep(1.5)
+                continue
+            raise
 
 
-def analyze_item(item: RawFeedItem, api_key: str | None = None, model: str | None = None) -> AnalyzedItem:
-    """Analyze a RawFeedItem using Gemini when API key is configured, else heuristic."""
+def analyze_item(
+    item: RawFeedItem,
+    api_key: str | None = None,
+    model: str | None = None,
+    require_llm: bool = False,
+) -> AnalyzedItem:
+    """Analyze a RawFeedItem using Gemini when configured, optionally refusing heuristic fallback."""
     key = (api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")).strip()
     mode: AnalyzerMode = "heuristic"
-    if key:
+    if not key:
+        if require_llm:
+            raise RuntimeError("GEMINI_API_KEY is required when require_llm=True")
+        card = analyze_heuristic(item)
+    else:
         try:
             card = analyze_with_gemini(item, api_key=key, model=model)
             mode = "gemini"
         except Exception as exc:
+            if require_llm:
+                raise
             logger.warning("Gemini analysis failed for %s (%s); falling back to heuristic.", item.item_id, exc)
             card = analyze_heuristic(item)
-    else:
-        card = analyze_heuristic(item)
 
     return AnalyzedItem(
         **item.model_dump(),

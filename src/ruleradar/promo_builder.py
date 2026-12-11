@@ -1,4 +1,4 @@
-"""Owner-only Xianyu & Xiaohongshu cover card + copywriting studio for instant cash launch."""
+"""Owner-only Xianyu & Xiaohongshu cover card + copywriting studio (reads unified config.json)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import html
 from pathlib import Path
 
+from ruleradar.html_common import CLIPBOARD_JS, get_sku
 from ruleradar.models import AnalyzedItem
 
 
@@ -27,6 +28,9 @@ def build_promo_studio(items: list[AnalyzedItem], config: dict, owner_dir: Path)
     )
 
     brand_name = html.escape(str(config.get("brand_name", "RuleRadar 出海合规哨兵")))
+    trial_price = str((config.get("pricing_trial") or {}).get("price", "¥19.9/首月"))
+    sku_299 = get_sku(config, "custom_299", "¥299 一口价")
+    sku_599 = get_sku(config, "custom_599", "¥599 一口价")
 
     xhs_rule_copy = (
         "做独立站尤其是高客单或定制站的老板，这几天先别急着骂财务或找 ERP 背锅！\n"
@@ -44,21 +48,21 @@ def build_promo_studio(items: list[AnalyzedItem], config: dict, owner_dir: Path)
     )
 
     xianyu_19_copy = (
-        "【拍前先看】跨境独立站 9 大官方规则变动每日群推送（30天体验 · 包3分钟代配）\n\n"
+        f"【拍前先看】跨境独立站 9 大官方规则变动每日群推送（{trial_price} · 包3分钟代配）\n\n"
         "✅ 监控范围：Shopify 开发者/商家日志、Stripe、PayPal 故障与API状态、WooCommerce、WordPress、Amazon SP-API、Cloudflare\n"
-        "✅ 每日北京时间 17:30 准时推送到您的【飞书 / 企业微信群】\n"
+        "✅ 每日北京时间 17:30 仅增量推送新变动到您的【飞书 / 企业微信群】（绝不重复刷屏）\n"
         "✅ 每条含：红黄蓝风险分级 + 受影响角色 + 截止日期 + 三步排查动作 + 官方原文直链\n"
         "✅ 零权限安全承诺：100% 仅抓官方公开文档，无需任何店铺账号密码或后台授权！\n"
         "✅ 风险逆转保障：拍下后当天远程帮您建好/接通群机器人（3分钟搞定）；7天内未收到真实官方更新全额退款！\n\n"
-        "首月体验仅 ¥19.9，拍下后发我群接收地址即可当天 17:30 生效。"
+        f"体验价 {trial_price}，拍下后发我群接收地址即可当天 17:30 生效。"
     )
 
     xianyu_299_copy = (
         "【一口价 24h 极速交付】跨境电商 / 外贸 Python 自动化脚本 & 网页计算器定制\n\n"
         "明码标价拒绝加价，先跑通并看演示录屏确认可用再确认收货：\n"
-        "• ¥299 一口价：单源监控脚本（竞品独立站上新/价格变动抓取 + 飞书/企微群自动告警）\n"
-        "• ¥599 一口价：多平台财务对账表自动清洗、定制独立站 SKU 毛利/汇率 Web 计算器\n"
-        "• 交付内容：完整源码 + 一键运行脚本 + 图文/视频使用说明\n\n"
+        f"• {sku_299['price']}：{sku_299['desc']}\n"
+        f"• {sku_599['price']}：{sku_599['desc']}\n"
+        "• 交付内容：完整源码 + 样本测试 + 中文使用说明\n\n"
         "拍前请先私聊发您的具体需求或脱敏表格字段，10 分钟内给您评估可行性与交付时间！"
     )
 
@@ -82,20 +86,20 @@ def build_promo_studio(items: list[AnalyzedItem], config: dict, owner_dir: Path)
             "copy_2",
         ),
         (
-            "卡片 3 · 闲鱼 ¥19.9 破冰体验主图",
+            f"卡片 3 · 闲鱼 {trial_price} 破冰体验主图",
             "bg-emerald",
-            "¥19.9 雇个合规哨兵",
+            f"{trial_price} 雇个合规哨兵",
             "9大跨境平台官方变动每日推群",
-            "<ul><li>17:30 准时推飞书/企微群，无需店铺账密</li><li>免费远程3分钟代配机器人</li><li>7天未收到真实更新全额退款</li></ul><div class='pill-cta'>当天开通 · 零权限风险保障</div>",
+            "<ul><li>17:30 增量推飞书/企微群，无需店铺账密</li><li>免费远程3分钟代配机器人</li><li>7天未收到真实更新全额退款</li></ul><div class='pill-cta'>当天开通 · 零权限风险保障</div>",
             xianyu_19_copy,
             "copy_3",
         ),
         (
-            "卡片 4 · 闲鱼 ¥299/¥599 一口价定制主图",
+            f"卡片 4 · 闲鱼 {sku_299['price']} / {sku_599['price']} 一口价定制主图",
             "bg-purple",
             "一口价 · 24h 极速交付",
             "跨境 Python 监控脚本 / 对账网页工具",
-            "<ul><li>¥299 单源竞品监控 & 群告警机器人</li><li>¥599 独立站毛利计算器 / 自动对账脚本</li><li>先看演示录屏再收货 · 交付完整源码</li></ul><div class='pill-cta'>私聊发需求 · 10分钟出方案</div>",
+            f"<ul><li>{html.escape(sku_299['price'])}：{html.escape(sku_299['desc'])}</li><li>{html.escape(sku_599['price'])}：{html.escape(sku_599['desc'])}</li><li>先看演示录屏再收货 · 交付完整源码</li></ul><div class='pill-cta'>私聊发需求 · 10分钟出方案</div>",
             xianyu_299_copy,
             "copy_4",
         ),
@@ -280,34 +284,7 @@ def build_promo_studio(items: list[AnalyzedItem], config: dict, owner_dir: Path)
     {"".join(blocks)}
   </div>
   <script>
-    function copyTextWithFallback(text, successMsg) {{
-      if (navigator.clipboard && window.isSecureContext) {{
-        navigator.clipboard.writeText(text).then(
-          () => alert(successMsg),
-          () => fallbackExecCopy(text, successMsg)
-        );
-      }} else {{
-        fallbackExecCopy(text, successMsg);
-      }}
-    }}
-    function fallbackExecCopy(text, successMsg) {{
-      try {{
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) {{
-          alert(successMsg);
-          return;
-        }}
-      }} catch (e) {{}}
-      window.prompt('当前环境受限，请全选并按 Cmd+C / 长按复制：', text);
-    }}
+    {CLIPBOARD_JS}
     function copyText(id) {{
       const el = document.getElementById(id);
       copyTextWithFallback(el.value, '已复制发布文案，可直接粘贴到小红书/闲鱼！');

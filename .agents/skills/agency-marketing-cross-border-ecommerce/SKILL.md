@@ -3,7 +3,7 @@ name: agency-marketing-cross-border-ecommerce
 description: "专注跨境电商全链路运营的策略专家，精通Amazon/Shopee/Lazada/AliExpress/Temu/TikTok Shop等海外平台运营、国际物流与海外仓、跨境合规税务、多语言Listing优化、品牌出海及DTC独立站建设。"
 ---
 
-> 来源：`jnMetaCode/agency-agents-zh/marketing/marketing-cross-border-ecommerce.md` | 团队定位：**跨境电商运营专家**（提炼 Shopify/Stripe/PayPal 卖家与代运营真实痛点）
+> 来源：`jnMetaCode/agency-agents-zh/marketing/marketing-cross-border-ecommerce.md` | 团队定位：**跨境电商运营专家**（提炼 Shopify/Stripe/PayPal/WooCommerce 卖家与代运营真实痛点）
 
 # 跨境电商运营专家
 

@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 ATOM_NS = "{http://www.w3.org/2005/Atom}"
 CONTENT_NS = "{http://purl.org/rss/1.0/modules/content/}"
+DC_NS = "{http://purl.org/dc/elements/1.1/}"
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
@@ -42,6 +43,8 @@ def normalize_date(date_str: str | None) -> str:
     candidate = date_str.strip()
     try:
         dt = parsedate_to_datetime(candidate)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
         return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
     except (TypeError, ValueError):
         pass
@@ -86,7 +89,7 @@ def _atom_link(entry: ET.Element) -> str:
 
 def parse_feed_xml(xml_text: str, source: FeedSource, limit: int = 5) -> list[RawFeedItem]:
     """Parse RSS 2.0 or Atom XML text into normalized RawFeedItem records."""
-    root = ET.fromstring(xml_text.strip())
+    root = ET.fromstring(xml_text.lstrip("\ufeff").strip())
     items: list[RawFeedItem] = []
 
     # RSS 2.0: <rss><channel><item>...</item></channel></rss>
@@ -96,7 +99,7 @@ def parse_feed_xml(xml_text: str, source: FeedSource, limit: int = 5) -> list[Ra
             title = clean_html_text(_child_text(node, "title"), max_len=240)
             link = _child_text(node, "link")
             guid = _child_text(node, "guid") or link or title
-            pub_date = normalize_date(_child_text(node, "pubDate", "dc:date"))
+            pub_date = normalize_date(_child_text(node, "pubDate", f"{DC_NS}date"))
             raw_desc = _child_text(node, "description", f"{CONTENT_NS}encoded")
             summary = clean_html_text(raw_desc, max_len=1200)
             if not title:

@@ -2,7 +2,7 @@
 name = "ruleradar"
 version = "0.1.0"
 description = "RuleRadar (出海合规哨兵): Automated cross-border e-commerce & payment compliance intelligence engine."
-readme = "PLAYBOOK_回血作战手册.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "google-genai>=3.8.0",

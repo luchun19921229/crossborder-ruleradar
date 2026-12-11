@@ -10,6 +10,7 @@ from pathlib import Path
 
 from ruleradar.analyzer import analyze_item
 from ruleradar.clients import ClientRegistry
+from ruleradar.env_utils import load_dotenv
 from ruleradar.fetcher import fetch_all_sources
 from ruleradar.models import AnalyzedItem
 from ruleradar.notifier import dispatch_webhooks
@@ -17,20 +18,7 @@ from ruleradar.site_builder import build_static_site
 from ruleradar.sources import DEFAULT_SOURCES
 from ruleradar.storage import RadarStorage
 
-
-def _load_dotenv(env_path: Path) -> None:
-    """Minimal .env loader without extra dependencies."""
-    if not env_path.exists():
-        return
-    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, val = line.split("=", 1)
-        key = key.strip()
-        val = val.strip().strip('"').strip("'")
-        if key and key not in os.environ and val:
-            os.environ[key] = val
+logger = logging.getLogger(__name__)
 
 
 def _load_config(config_path: Path) -> dict:
@@ -41,9 +29,10 @@ def _load_config(config_path: Path) -> dict:
 
 def _print_revenue_ledger(registry: ClientRegistry) -> None:
     summary = registry.revenue_summary()
-    print("=== Google AI Ultra (¥1,450/月) 现金回血账本 ===")
-    print(f"累计真实收款 : ¥{summary['total_paid_cny']:.2f} ({summary['total_orders']} 单)")
-    print(f"当前回血进度 : {summary['recovery_pct']}%")
+    print(f"=== Google AI Ultra (¥1,450/月) 现金回血账本 ({summary['billing_month']}) ===")
+    print(f"本月真实收款 : ¥{summary['total_paid_cny']:.2f} ({summary['total_orders']} 单)")
+    print(f"累计总收款   : ¥{summary['lifetime_paid_cny']:.2f} ({summary['lifetime_orders']} 单)")
+    print(f"本月回血进度 : {summary['recovery_pct']}%")
     print(f"距离回本缺口 : ¥{summary['remaining_to_break_even_cny']:.2f}")
     print(f"有效活跃客户 : {summary['active_count']} 家")
     if summary["expiring_within_3d"]:
@@ -53,38 +42,56 @@ def _print_revenue_ledger(registry: ClientRegistry) -> None:
 
 
 def cmd_sync(args: argparse.Namespace, root: Path) -> int:
-    _load_dotenv(root / ".env")
+    load_dotenv(root / ".env")
     storage = RadarStorage(
         db_path=root / "data" / "ruleradar.db",
         snapshot_path=root / "data" / "latest_items.json",
     )
-    existing_map = {item.item_id: item for item in storage.load_snapshot()}
+    storage.seed_from_snapshot()
+    existing_map = {item.item_id: item for item in storage.list_all_from_db()}
 
     raw_items = fetch_all_sources(DEFAULT_SOURCES, limit_per_source=args.limit_per_source)
     print(f"Fetched {len(raw_items)} live items from {len(DEFAULT_SOURCES)} sources.")
 
-    analyzed_batch: list[AnalyzedItem] = []
-    new_count = 0
-    for raw in raw_items:
-        if not args.force and raw.item_id in existing_map:
-            analyzed_batch.append(existing_map[raw.item_id])
-            continue
-        analyzed = analyze_item(raw)
-        analyzed_batch.append(analyzed)
-        new_count += 1
+    has_key = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    require_llm = bool(args.require_llm or args.notify)
+    if require_llm and not has_key:
+        logger.error("GEMINI_API_KEY is required when --require-llm or --notify is set.")
+        return 1
 
-    storage.upsert_items(analyzed_batch)
+    newly_analyzed: list[AnalyzedItem] = []
+    failed_count = 0
+    for raw in raw_items:
+        existing = existing_map.get(raw.item_id)
+        needs_upgrade = bool(has_key and existing and existing.analyzer_mode == "heuristic")
+        if not args.force and existing is not None and not needs_upgrade:
+            continue
+        try:
+            analyzed = analyze_item(raw, require_llm=require_llm)
+        except Exception as exc:
+            failed_count += 1
+            logger.error("Skipping %s because LLM analysis failed: %s", raw.item_id, exc)
+            continue
+        newly_analyzed.append(analyzed)
+
+    if newly_analyzed:
+        storage.upsert_items(newly_analyzed)
     all_items = storage.load_snapshot()
     config = _load_config(root / "config.json")
-    out_html = build_static_site(all_items, config=config, dist_dir=root / "dist")
-    print(f"Processed {new_count} new/updated items. Total stored: {len(all_items)}.")
+    registry = ClientRegistry(root / "data" / "clients.json")
+    rev_summary = registry.revenue_summary()
+    out_html = build_static_site(all_items, config=config, dist_dir=root / "dist", revenue_summary=rev_summary)
+    print(f"Processed {len(newly_analyzed)} new/updated items (skipped/failed: {failed_count}). Total stored: {len(all_items)}.")
     print(f"Built static site: {out_html}")
 
     if args.notify:
-        registry = ClientRegistry(root / "data" / "clients.json")
-        active_clients = registry.active_webhook_clients()
-        results = dispatch_webhooks(all_items, clients=active_clients)
-        print(f"Webhook dispatch results ({len(active_clients)} paid clients): {results}")
+        notify_items = all_items if args.notify_all else newly_analyzed
+        if not notify_items:
+            print("No new compliance items to notify; skipping webhook dispatch.")
+        else:
+            active_clients = registry.active_webhook_clients()
+            results = dispatch_webhooks(notify_items, clients=active_clients, allow_heuristic=False)
+            print(f"Webhook dispatch results ({len(active_clients)} paid clients): {results}")
     return 0
 
 
@@ -93,11 +100,12 @@ def cmd_build_site(args: argparse.Namespace, root: Path) -> int:
         db_path=root / "data" / "ruleradar.db",
         snapshot_path=root / "data" / "latest_items.json",
     )
+    storage.seed_from_snapshot()
     items = storage.load_snapshot()
-    if items:
-        storage.upsert_items(items)
     config = _load_config(root / "config.json")
-    out_html = build_static_site(items, config=config, dist_dir=root / "dist")
+    registry = ClientRegistry(root / "data" / "clients.json")
+    rev_summary = registry.revenue_summary()
+    out_html = build_static_site(items, config=config, dist_dir=root / "dist", revenue_summary=rev_summary)
     print(f"Rebuilt site, calculator & promo studio with {len(items)} items -> {out_html}")
     return 0
 
@@ -127,7 +135,7 @@ def cmd_revenue(args: argparse.Namespace, root: Path) -> int:
 
 
 def cmd_check_ultra(args: argparse.Namespace, root: Path) -> int:
-    _load_dotenv(root / ".env")
+    load_dotenv(root / ".env")
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         print("⚠️  当前未检测到 GEMINI_API_KEY（请确保从 Ultra 自带的 $100/月开发者赠金项目生成，0 现金扣费）：")
@@ -162,13 +170,29 @@ def main(argv: list[str] | None = None) -> int:
     p_sync = sub.add_parser("sync", help="Fetch live feeds, analyze, update DB/snapshot, and build site")
     p_sync.add_argument("--limit-per-source", type=int, default=4)
     p_sync.add_argument("--force", action="store_true", help="Re-analyze existing items")
-    p_sync.add_argument("--notify", action="store_true", help="Send configured Feishu/WeCom webhooks")
+    p_sync.add_argument("--require-llm", action="store_true", help="Refuse heuristic fallback if Gemini fails or key is missing")
+    p_sync.add_argument("--notify", action="store_true", help="Send configured Feishu/WeCom webhooks for newly synced items")
+    p_sync.add_argument("--notify-all", action="store_true", help="Send full top alerts instead of incremental new items")
 
-    sub.add_parser("build-site", help="Rebuild dist/index.html, calculator.html, promo-cards.html, feed.json, and daily-digest.md")
+    sub.add_parser("build-site", help="Rebuild dist/ and owner/ HTML pages from current snapshot and config")
 
     p_add = sub.add_parser("add-client", help="Register a paying customer and update break-even ledger")
     p_add.add_argument("--name", required=True, help="Customer or store name")
-    p_add.add_argument("--plan", required=True, choices=["trial_19_9", "pro_399", "agency_1299", "custom_gig"])
+    p_add.add_argument(
+        "--plan",
+        required=True,
+        choices=[
+            "family_split",
+            "trial_19_9",
+            "pro_399",
+            "agency_1299",
+            "visual_pack",
+            "report_199",
+            "custom_299",
+            "custom_599",
+            "custom_gig",
+        ],
+    )
     p_add.add_argument("--paid", required=True, type=float, help="Amount received in CNY")
     p_add.add_argument("--days", type=int, default=30, help="Subscription duration in days")
     p_add.add_argument("--channel", default="wecom", choices=["feishu", "wecom", "custom", "none"])

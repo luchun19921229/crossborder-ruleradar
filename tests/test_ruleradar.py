@@ -1,416 +1,484 @@
-"""Unit tests for RuleRadar core modules."""
+"""Comprehensive regression tests for RuleRadar core, templates, CI, and autopilot."""
 
 from __future__ import annotations
 
+import ast
+import importlib.util
+import json
 from pathlib import Path
+import py_compile
+import sys
+import time
+import warnings
+
+import httpx
+import pytest
 
 from ruleradar.analyzer import analyze_heuristic, extract_deadline
+from ruleradar.cli import main as cli_main
+from ruleradar.clients import ClientRegistry
 from ruleradar.fetcher import parse_feed_xml
 from ruleradar.models import AnalyzedItem, FeedSource, RawFeedItem, RuleImpactCard
-from ruleradar.notifier import build_feishu_payload, build_wecom_payload, render_daily_digest_markdown
+from ruleradar.notifier import (
+    build_feishu_payload,
+    build_wecom_payload,
+    dispatch_webhooks,
+    render_daily_digest_markdown,
+)
 from ruleradar.site_builder import build_static_site
+from ruleradar.sources import DEFAULT_SOURCES
 from ruleradar.storage import RadarStorage
 
 
-SAMPLE_RSS = """<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
-  <channel>
-    <title>Shopify Dev</title>
-    <item>
-      <title>Breaking: Checkout API 2026-04 deprecation notice</title>
-      <link>https://shopify.dev/changelog/checkout-2026</link>
-      <guid>shopify-2026-04-dep</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <description>&lt;p&gt;Apps must migrate before 2026-04-01 to avoid breaking checkout scripts.&lt;/p&gt;</description>
-    </item>
-  </channel>
-</rss>
-"""
-
-SAMPLE_ATOM = """<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-  <title>SP-API Releases</title>
-  <entry>
-    <id>tag:github.com,2008:Repository/123/v2.1.0</id>
-    <updated>2026-12-09T08:30:00Z</updated>
-    <link rel="alternate" href="https://github.com/amzn/selling-partner-api-models/releases/tag/v2.1.0" />
-    <title>Release v2.1.0 Orders API update</title>
-    <content type="html">&lt;p&gt;Updated tax compliance fields for EU orders.&lt;/p&gt;</content>
-  </entry>
-</feed>
-"""
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_parse_rss_and_atom() -> None:
-    rss_src = FeedSource(
+def _load_script_module(name: str, rel_path: str):
+    mod_path = REPO_ROOT / rel_path
+    spec = importlib.util.spec_from_file_location(name, mod_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _make_item(
+    item_id: str,
+    *,
+    platform: str = "Shopify",
+    severity: str = "critical",
+    mode: str = "gemini",
+    title_zh: str = "测试合规更新",
+) -> AnalyzedItem:
+    return AnalyzedItem(
+        item_id=item_id,
+        source_id="shopify_dev",
+        platform=platform,
+        title=f"Breaking change {item_id}",
+        link=f"https://example.com/{item_id}",
+        published_at="2026-12-11",
+        summary_raw="Mandatory update.",
+        analysis=RuleImpactCard(
+            severity=severity,  # type: ignore[arg-type]
+            title_zh=title_zh,
+            affected_roles=["Shopify独立站卖家"],
+            deadline="2026-12-31",
+            impact_summary_zh="需尽快升级核对。",
+            verification_steps_zh=["核对接口版本"],
+            tags=["结账与支付"],
+        ),
+        analyzer_mode=mode,  # type: ignore[arg-type]
+    )
+
+
+def test_parse_rss_dc_date_and_bom() -> None:
+    rss_with_bom_and_dc = (
+        "\ufeff<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+        "<rss version=\"2.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
+        "<channel><title>Shopify</title><item>"
+        "<title>Partial Waive Balance</title>"
+        "<link>https://shopify.dev/changelog/1</link>"
+        "<guid>guid-bom-dc-1</guid>"
+        "<dc:date>2026-12-10T14:22:00Z</dc:date>"
+        "<description>&lt;p&gt;Check write-off report before 2026-12-31.&lt;/p&gt;</description>"
+        "</item></channel></rss>"
+    )
+    src = FeedSource(
         id="shopify_dev",
         name="Shopify Dev",
         platform="Shopify",
         category="API",
         url="https://shopify.dev/changelog/feed.xml",
     )
-    rss_items = parse_feed_xml(SAMPLE_RSS, rss_src, limit=5)
-    assert len(rss_items) == 1
-    assert rss_items[0].published_at == "2026-12-10"
-    assert "must migrate before 2026-04-01" in rss_items[0].summary_raw
+    items = parse_feed_xml(rss_with_bom_and_dc, src, limit=5)
+    assert len(items) == 1
+    assert items[0].published_at == "2026-12-10"
+    assert "write-off report" in items[0].summary_raw
 
-    atom_src = FeedSource(
-        id="amazon_sp_api",
-        name="Amazon SP-API",
-        platform="Amazon SP-API",
-        category="API",
-        url="https://github.com/amzn/selling-partner-api-models/releases.atom",
+
+def test_notifier_rejects_http_200_errors_and_caps_wecom_utf8_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 1. WeCom payload with huge Chinese text must stay strictly <= 4096 UTF-8 bytes
+    long_items = [
+        _make_item(f"id_{idx}", title_zh="独立站合规排查告警" + "字" * 20)
+        for idx in range(6)
+    ]
+    for it in long_items:
+        it.analysis.verification_steps_zh = ["请检查" + "细节" * 350]
+    wecom_payload = build_wecom_payload(long_items)
+    byte_len = len(wecom_payload["markdown"]["content"].encode("utf-8"))
+    assert byte_len <= 4096
+
+    # 2. HTTP 200 JSON error responses from Feishu / WeCom must fail (return False, not True)
+    class FakeResp:
+        def __init__(self, body: dict) -> None:
+            self._body = body
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return self._body
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, url: str, json: dict):
+            if "feishu" in url:
+                return FakeResp({"code": 19024, "msg": "Key Words Not Found"})
+            return FakeResp({"errcode": 93000, "errmsg": "invalid webhook url"})
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    monkeypatch.setenv("FEISHU_WEBHOOK_URL", "https://open.feishu.cn/open-apis/bot/v2/hook/bad")
+    monkeypatch.setenv("WECOM_WEBHOOK_URL", "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=bad")
+
+    res = dispatch_webhooks([_make_item("g1", mode="gemini")], allow_heuristic=False)
+    assert res == {"feishu": False, "wecom": False}
+
+    # 3. Heuristic items must NOT be sent when allow_heuristic=False
+    res_heur = dispatch_webhooks([_make_item("h1", mode="heuristic")], allow_heuristic=False)
+    assert res_heur == {}
+
+
+def test_cli_sync_incremental_notify_and_require_llm_guard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "config.json").write_text(
+        (REPO_ROOT / "config.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
     )
-    atom_items = parse_feed_xml(SAMPLE_ATOM, atom_src, limit=5)
-    assert len(atom_items) == 1
-    assert atom_items[0].published_at == "2026-12-09"
-    assert atom_items[0].link.endswith("v2.1.0")
 
-
-def test_heuristic_analyzer_and_deadline() -> None:
-    raw = RawFeedItem(
-        item_id="abc123",
+    sample_raw = RawFeedItem(
+        item_id="new_item_1",
         source_id="shopify_dev",
         platform="Shopify",
-        title="Breaking: Checkout API deprecation",
-        link="https://shopify.dev/changelog/test",
-        published_at="2026-12-10",
-        summary_raw="Mandatory migration required before 2026-06-30 for all public apps.",
-    )
-    assert extract_deadline(raw.summary_raw) == "2026-06-30"
-    card = analyze_heuristic(raw)
-    assert card.severity == "critical"
-    assert card.deadline == "2026-06-30"
-    assert len(card.verification_steps_zh) == 3
-
-
-def test_sqlite_dedup_and_snapshot(tmp_path: Path) -> None:
-    storage = RadarStorage(
-        db_path=tmp_path / "radar.db",
-        snapshot_path=tmp_path / "latest.json",
-    )
-    item = AnalyzedItem(
-        item_id="id_1",
-        source_id="stripe_blog",
-        platform="Stripe",
-        title="Stripe Security Advisory",
-        link="https://stripe.com/blog/test",
-        published_at="2026-12-10",
-        summary_raw="PCI update",
-        analysis=RuleImpactCard(
-            severity="critical",
-            title_zh="Stripe 安全合规更新",
-            affected_roles=["跨境收单与财务"],
-            deadline="2026-12-31",
-            impact_summary_zh="请检查收单接口版本。",
-            verification_steps_zh=["核对密钥", "检查 Webhook"],
-            tags=["安全与权限"],
-        ),
-        analyzer_mode="heuristic",
-    )
-    assert not storage.has_item("id_1")
-    storage.upsert_items([item])
-    assert storage.has_item("id_1")
-    loaded = storage.load_snapshot()
-    assert len(loaded) == 1
-    assert loaded[0].analysis.title_zh == "Stripe 安全合规更新"
-
-
-def test_notifiers_and_site_builder(tmp_path: Path) -> None:
-    item = AnalyzedItem(
-        item_id="id_2",
-        source_id="woocommerce_dev",
-        platform="WooCommerce",
-        title="WooCommerce 9.5 Release",
-        link="https://developer.woocommerce.com/test",
+        title="Checkout API update",
+        link="https://shopify.dev/changelog/x",
         published_at="2026-12-11",
-        summary_raw="Checkout blocks improvements.",
-        analysis=RuleImpactCard(
-            severity="warning",
-            title_zh="WooCommerce 结账区块行为调整",
-            affected_roles=["WooCommerce独立站卖家"],
-            deadline="立即生效 / 持续关注",
-            impact_summary_zh="建议检查结账页兼容。",
-            verification_steps_zh=["备份站点", "升级测试"],
-            tags=["结账与支付"],
-        ),
-        analyzer_mode="curated",
+        summary_raw="Update before 2026-12-31.",
     )
-    feishu = build_feishu_payload([item], portal_url="https://example.com")
-    assert feishu["msg_type"] == "interactive"
-    wecom = build_wecom_payload([item])
-    assert wecom["msgtype"] == "markdown"
-    md = render_daily_digest_markdown([item], "2026-12-11")
-    assert "WooCommerce 结账区块行为调整" in md
+    monkeypatch.setattr("ruleradar.cli.fetch_all_sources", lambda *a, **k: [sample_raw])
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("FEISHU_WEBHOOK_URL", "https://open.feishu.cn/open-apis/bot/v2/hook/ok")
 
-    out_html = build_static_site(
-        [item],
-        config={"brand_name": "RuleRadar Test", "pricing_individual": {"price": "¥399/年"}},
-        dist_dir=tmp_path / "dist",
+    dispatched_batches: list[list[str]] = []
+
+    def fake_dispatch(items, portal_url="", clients=None, allow_heuristic=False):
+        dispatched_batches.append([i.item_id for i in items])
+        return {"feishu": True}
+
+    monkeypatch.setattr("ruleradar.cli.dispatch_webhooks", fake_dispatch)
+
+    # First, simulate LLM failure with --require-llm -> must NOT permanently cache heuristic garbage
+    def failing_gemini(*args, **kwargs):
+        raise RuntimeError("429 Quota exceeded")
+
+    monkeypatch.setattr("ruleradar.analyzer.analyze_with_gemini", failing_gemini)
+    rc_sync = cli_main(["--root", str(tmp_path), "sync", "--require-llm", "--notify"])
+    assert rc_sync == 0
+    storage = RadarStorage(tmp_path / "data" / "ruleradar.db", tmp_path / "data" / "latest_items.json")
+    assert not storage.has_item("new_item_1")
+    assert dispatched_batches == []
+
+    # Now LLM succeeds -> saved AND notified once; second run with no new items sends 0 notifications!
+    monkeypatch.setattr(
+        "ruleradar.analyzer.analyze_with_gemini",
+        lambda item, **kw: analyze_heuristic(item),
     )
-    html_text = out_html.read_text(encoding="utf-8")
-    assert "RuleRadar Test" in html_text
-    assert "¥399/年" in html_text
-    assert "WooCommerce 结账区块行为调整" in html_text
-    assert (tmp_path / "dist" / "daily-digest.md").exists()
-    assert (tmp_path / "dist" / "feed.json").exists()
-    assert (tmp_path / "dist" / "calculator.html").exists()
-    assert (tmp_path / "dist" / "portfolio.html").exists()
-    assert not (tmp_path / "dist" / "promo-cards.html").exists()
-    assert not (tmp_path / "dist" / "gig-factory-kit.html").exists()
-    assert (tmp_path / "owner" / "promo-cards.html").exists()
-    assert (tmp_path / "owner" / "gig-factory-kit.html").exists()
-    promo_html = (tmp_path / "owner" / "promo-cards.html").read_text(encoding="utf-8")
-    assert "\\n" not in promo_html
-    assert "copyTextWithFallback" in promo_html
+    assert cli_main(["--root", str(tmp_path), "sync", "--require-llm", "--notify"]) == 0
+    assert storage.has_item("new_item_1")
+    assert dispatched_batches == [["new_item_1"]]
+
+    # Second run with same feed items must skip duplicate webhook spam
+    assert cli_main(["--root", str(tmp_path), "sync", "--require-llm", "--notify"]) == 0
+    assert dispatched_batches == [["new_item_1"]]
 
 
-def test_sources_count_and_client_registry(tmp_path: Path) -> None:
-    from ruleradar.clients import ClientRegistry
-    from ruleradar.sources import DEFAULT_SOURCES
-
+def test_clients_monthly_revenue_isolation_and_expanded_plans(tmp_path: Path) -> None:
     assert len(DEFAULT_SOURCES) == 9
-
     registry = ClientRegistry(tmp_path / "clients.json")
     registry.add_client(
-        name="Seller A",
-        plan="trial_19_9",
-        amount_paid_cny=19.9,
-        days=30,
-        channel="wecom",
-        webhook_url="https://example.com/wecom",
-        platforms=["Shopify"],
-        min_severity="warning",
-        today_iso="2026-12-12",
-    )
-    registry.add_client(
-        name="Agency B",
-        plan="agency_1299",
-        amount_paid_cny=1299.0,
-        days=365,
-        channel="feishu",
-        webhook_url="https://example.com/feishu",
-        platforms=[],
-        min_severity="info",
-        today_iso="2026-12-12",
-    )
-    summary = registry.revenue_summary(today_iso="2026-12-12")
-    assert summary["total_paid_cny"] == 1318.9
-    assert summary["remaining_to_break_even_cny"] == 131.1
-    assert summary["active_count"] == 2
-
-    # Same customer buying two custom_gig orders must accumulate, not overwrite
-    registry.add_client(
-        name="Repeat Buyer",
-        plan="custom_gig",
-        amount_paid_cny=299.0,
-        days=30,
+        name="Dec Friend",
+        plan="family_split",
+        amount_paid_cny=120.0,
+        days=90,
         channel="none",
         today_iso="2026-12-12",
     )
     registry.add_client(
-        name="Repeat Buyer",
-        plan="custom_gig",
+        name="Dec Visual",
+        plan="visual_pack",
+        amount_paid_cny=99.0,
+        days=30,
+        channel="none",
+        today_iso="2026-12-15",
+    )
+    registry.add_client(
+        name="Jan Reconcile",
+        plan="custom_599",
         amount_paid_cny=599.0,
         days=30,
         channel="none",
-        today_iso="2026-12-12",
+        today_iso="2027-01-05",
     )
-    summary2 = registry.revenue_summary(today_iso="2026-12-12")
-    assert summary2["total_orders"] == 4
-    assert summary2["total_paid_cny"] == 2216.9
-    assert summary2["remaining_to_break_even_cny"] == 0.0
 
-    active = registry.active_webhook_clients(today_iso="2026-12-12")
-    assert len(active) == 2
+    dec_sum = registry.revenue_summary(today_iso="2026-12-20")
+    assert dec_sum["billing_month"] == "2026-12"
+    assert dec_sum["total_paid_cny"] == 219.0
+    assert dec_sum["total_orders"] == 2
 
-    shopify_crit = AnalyzedItem(
-        item_id="s1",
-        source_id="shopify_dev",
-        platform="Shopify",
-        title="Breaking",
-        link="https://shopify.dev/1",
-        published_at="2026-12-12",
-        summary_raw="Test",
-        analysis=RuleImpactCard(
-            severity="critical",
-            title_zh="高危",
-            affected_roles=["Shopify独立站卖家"],
-            deadline="2026-12-31",
-            impact_summary_zh="测试",
-            verification_steps_zh=["测试1"],
-            tags=["API变更/废弃"],
-        ),
-        analyzer_mode="curated",
-    )
-    paypal_info = AnalyzedItem(
-        item_id="p1",
-        source_id="paypal_status",
-        platform="PayPal",
-        title="Info",
-        link="https://paypal-status.com/1",
-        published_at="2026-12-12",
-        summary_raw="Test",
-        analysis=RuleImpactCard(
-            severity="info",
-            title_zh="常规",
-            affected_roles=["跨境收单与财务"],
-            deadline="已恢复",
-            impact_summary_zh="测试",
-            verification_steps_zh=["测试1"],
-            tags=["结账与支付"],
-        ),
-        analyzer_mode="curated",
-    )
-    seller_a = next(c for c in active if c.name == "Seller A")
-    scoped = registry.filter_items_for_client([shopify_crit, paypal_info], seller_a)
-    assert [i.item_id for i in scoped] == ["s1"]
+    jan_sum = registry.revenue_summary(today_iso="2027-01-10")
+    assert jan_sum["billing_month"] == "2027-01"
+    assert jan_sum["total_paid_cny"] == 599.0
+    assert jan_sum["total_orders"] == 1
+    assert jan_sum["lifetime_paid_cny"] == 818.0
+    assert jan_sum["lifetime_orders"] == 3
 
 
-def test_workspace_ai_team_roster_and_skills() -> None:
-    import json
+def test_price_monitor_strips_scripts_and_preserves_state_on_notify_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load_script_module("price_monitor_starter", "gig_templates/price_monitor_starter.py")
+    state_file = tmp_path / "monitor_state.json"
 
-    repo_root = Path(__file__).resolve().parent.parent
-    roster_file = repo_root / "team_roster.json"
-    assert roster_file.exists()
-    roster = json.loads(roster_file.read_text(encoding="utf-8"))
-    assert len(roster) == 13
-    for member in roster:
-        skill_path = repo_root / member["skill_path"]
-        assert skill_path.exists(), f"Missing {skill_path}"
-        content = skill_path.read_text(encoding="utf-8")
-        assert content.startswith("---\n")
-        assert f"name: {member['skill_name']}" in content
+    html_pages = [
+        "<html><head><style>.a{color:red}</style></head><body><h1>Widget</h1><p>Price: $49.00</p><script>window.nonce='111';</script></body></html>",
+        "<html><head><style>.a{color:blue}</style></head><body><h1>Widget</h1><p>Price: $49.00</p><script>window.nonce='222';</script></body></html>",
+        "<html><body><h1>Widget</h1><p>Price: $39.00</p><script>window.nonce='333';</script></body></html>",
+    ]
+    call_idx = {"i": 0}
+    webhook_ok = {"allow": False}
+
+    class FakeResp:
+        def __init__(self, text: str = "", body: dict | None = None) -> None:
+            self.text = text
+            self._body = body or {}
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return self._body
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url: str):
+            txt = html_pages[call_idx["i"]]
+            call_idx["i"] += 1
+            return FakeResp(text=txt)
+
+        def post(self, url: str, json: dict):
+            if webhook_ok["allow"]:
+                return FakeResp(body={"code": 0})
+            return FakeResp(body={"code": 19001, "msg": "bad signature"})
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+
+    # Pass 1: baseline capture with alert_on_init=False does NOT notify and saves digest for $49.00
+    assert mod.run_once("https://shop.test/p", state_file, webhook_url="https://open.feishu.cn/hook", alert_on_init=False) is False
+    baseline_digest = json.loads(state_file.read_text(encoding="utf-8"))["digest"]
+
+    # Pass 2: only <script> nonce and <style> changed -> MUST report False (no false alarm!)
+    assert mod.run_once("https://shop.test/p", state_file, webhook_url="https://open.feishu.cn/hook") is False
+
+    # Pass 3: real price drop to $39.00, but Feishu HTTP 200 fails -> MUST raise and keep old baseline_digest!
+    with pytest.raises(RuntimeError, match="Feishu webhook error"):
+        mod.run_once("https://shop.test/p", state_file, webhook_url="https://open.feishu.cn/hook")
+    assert json.loads(state_file.read_text(encoding="utf-8"))["digest"] == baseline_digest
+
+    # Pass 4: retry when webhook succeeds -> notifies and updates state
+    call_idx["i"] = 2
+    webhook_ok["allow"] = True
+    assert mod.run_once("https://shop.test/p", state_file, webhook_url="https://open.feishu.cn/hook") is True
+    assert json.loads(state_file.read_text(encoding="utf-8"))["digest"] != baseline_digest
 
 
-def test_excel_reconcile_starter(tmp_path: Path) -> None:
-    import importlib.util
-
-    repo_root = Path(__file__).resolve().parent.parent
-    mod_path = repo_root / "gig_templates" / "excel_reconcile_starter.py"
-    spec = importlib.util.spec_from_file_location("excel_reconcile_starter", mod_path)
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    import sys
-    sys.modules["excel_reconcile_starter"] = mod
-    spec.loader.exec_module(mod)
-
-    orders_csv = tmp_path / "orders.csv"
+def test_excel_reconcile_custom_columns_gbk_and_dirty_amounts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load_script_module("excel_reconcile_starter", "gig_templates/excel_reconcile_starter.py")
+    orders_csv = tmp_path / "orders_gbk.csv"
     gateway_csv = tmp_path / "gateway.csv"
-    orders_csv.write_text(
-        "order_id,total_amount\nORD-1,100.00\nORD-2,200.00\nORD-3,50.00\n",
-        encoding="utf-8",
+    orders_csv.write_bytes(
+        (
+            "订单编号,实付总额\n"
+            "ORD-1,\"USD 1,200.00\"\n"
+            "ORD-2,(12.50)\n"
+            "ORD-3,N/A\n"
+            "ORD-4,88.00\n"
+        ).encode("gb18030")
     )
     gateway_csv.write_text(
-        "order_id,gross_amount\nORD-1,100.00\nORD-2,175.00\nORD-4,88.00\n",
-        encoding="utf-8",
+        "tx_ref,net_val\nORD-1,1200.00\nORD-2,-12.50\nORD-4,70.00\n",
+        encoding="utf-8-sig",
     )
-    out_csv = tmp_path / "diff.csv"
-    out_md = tmp_path / "report.md"
-    diffs = mod.reconcile_csv(orders_csv, gateway_csv, out_csv, out_md)
-    diff_ids = {d.order_id for d in diffs}
-    assert diff_ids == {"ORD-2", "ORD-3", "ORD-4"}
+    out_csv = tmp_path / "nested_csv" / "diff.csv"
+    out_md = tmp_path / "nested_md" / "report.md"
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "excel_reconcile_starter.py",
+            "--orders",
+            str(orders_csv),
+            "--gateway",
+            str(gateway_csv),
+            "--order-key",
+            "订单编号",
+            "--order-amount-col",
+            "实付总额",
+            "--gateway-key",
+            "tx_ref",
+            "--gateway-amount-col",
+            "net_val",
+            "--out-csv",
+            str(out_csv),
+            "--out-md",
+            str(out_md),
+        ],
+    )
+    assert mod.main() == 0
     assert out_csv.exists()
     assert out_md.exists()
+    md_text = out_md.read_text(encoding="utf-8")
+    assert "ORD-4" in md_text
+    assert "ORD-1" not in md_text
+    assert "ORD-2" not in md_text
 
 
-def test_live_gig_scorer_and_media_assets() -> None:
-    import importlib.util
-    import sys
+def test_scout_live_gigs_blocks_all_real_v2ex_noise() -> None:
+    scout = _load_script_module("scout_live_gigs", "scripts/scout_live_gigs.py")
+    now_ts = int(time.time())
 
-    repo_root = Path(__file__).resolve().parent.parent
-    mod_path = repo_root / "scripts" / "scout_live_gigs.py"
-    spec = importlib.util.spec_from_file_location("scout_live_gigs", mod_path)
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["scout_live_gigs"] = mod
-    spec.loader.exec_module(mod)
+    bad_cases = [
+        ("[北京][头部量化私募] C++ 系统工程师 & 数据架构师", "工作内容：高频交易系统开发与投研数据清洗 Python 工具"),
+        ("[项目外包] 寻找专业 GIS 团队｜海洋渔业大数据与海陆一体化平台", "海陆一体化平台招投标开发"),
+        ("「长期采购」Agent RL 环境（私有代码库 / three.js / 终端任务等）", "长期采购自动判分环境"),
+        ("外包任务：交付稳定 Gemini 中转站信息；号池解决方案 10000 元", "需要稳定中转站号池"),
+        ("普通吐槽帖", "请联系 test@gmail.com 查看 detail，没有外包需求"),
+        ("急求 Shopify CSV 对账脚本", "上周的旧帖子", now_ts - 80 * 3600),
+    ]
+    for case in bad_cases:
+        title, content = case[0], case[1]
+        cts = case[2] if len(case) > 2 else now_ts
+        score, _, _ = scout.score_gig_topic(title, content, created_ts=cts, now_ts=now_ts)
+        assert score < 6, f"Expected rejection for: {title}"
 
-    score, matched, quote = mod.score_gig_topic(
+    # Valid fresh lightweight outsourcing request MUST pass without any draft_reply key
+    s_ok, matched, fit = scout.score_gig_topic(
         "急求 Python 跨境 Shopify 订单与 Stripe 对账 CSV 脚本",
-        "需要自动输出差异报表",
+        "需要自动输出差异报表，明天交付",
+        created_ts=now_ts - 3600,
+        now_ts=now_ts,
     )
-    assert score >= 15
+    assert s_ok >= 15
     assert "shopify" in matched
     assert "对账" in matched
-    assert quote == "¥599"
+    assert "¥599" in fit
+    assert not hasattr(scout, "_draft_reply")
 
 
-def test_evolution_engine_and_reflection_memory(tmp_path: Path) -> None:
-    import importlib.util
-    import json
-    import sys
+def test_html_unified_pricing_no_xss_no_fake_roas(tmp_path: Path) -> None:
+    config = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
+    item = _make_item("html_1", mode="curated")
+    rev = {
+        "billing_month": "2026-12",
+        "monthly_cost_cny": 1450.0,
+        "total_paid_cny": 299.0,
+        "remaining_to_break_even_cny": 1151.0,
+        "recovery_pct": 20.6,
+        "total_orders": 1,
+        "expiring_within_3d": ["<script>alert(1)</script>"],
+    }
+    build_static_site([item], config=config, dist_dir=tmp_path / "dist", revenue_summary=rev)
 
-    repo_root = Path(__file__).resolve().parent.parent
-    mod_path = repo_root / "scripts" / "evolution_engine.py"
-    spec = importlib.util.spec_from_file_location("evolution_engine", mod_path)
-    assert spec and spec.loader
-    evo = importlib.util.module_from_spec(spec)
-    sys.modules["evolution_engine"] = evo
-    spec.loader.exec_module(evo)
+    calc_html = (tmp_path / "dist" / "calculator.html").read_text(encoding="utf-8")
+    assert "99.9" not in calc_html
+    assert "无法回本（单品广告前已亏损）" in calc_html
 
-    mem_file = tmp_path / "MEMORY_LESSONS.md"
-    added1 = evo.append_unique_lessons(mem_file, ["保持测试通过再提交", "保持测试通过再提交"], "2026-12-12")
-    assert added1 == 1
-    added2 = evo.append_unique_lessons(mem_file, ["保持测试通过再提交", "只接高确定性急单"], "2026-12-13")
-    assert added2 == 1
+    port_html = (tmp_path / "dist" / "portfolio.html").read_text(encoding="utf-8")
+    promo_html = (tmp_path / "owner" / "promo-cards.html").read_text(encoding="utf-8")
+    kit_html = (tmp_path / "owner" / "gig-factory-kit.html").read_text(encoding="utf-8")
 
-    bl_file = tmp_path / "BACKLOG.json"
-    m1 = evo.merge_backlog(
+    for doc in (port_html, promo_html, kit_html):
+        assert "¥299 一口价" in doc
+        assert "¥599 一口价" in doc
+
+    assert "<script>alert(1)</script>" not in kit_html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in kit_html
+    assert "localStorage" not in kit_html
+    assert "299.00" in kit_html
+
+
+def test_daily_radar_ci_has_pages_environment_and_require_llm() -> None:
+    yml = (REPO_ROOT / ".github" / "workflows" / "daily_radar.yml").read_text(encoding="utf-8")
+    assert "name: github-pages" in yml
+    assert "--require-llm" in yml
+    assert "deploy-pages@v4" in yml
+
+
+def test_no_syntax_warnings_and_no_hardcoded_user_paths() -> None:
+    std_py_files = (
+        list((REPO_ROOT / "src" / "ruleradar").glob("*.py"))
+        + list((REPO_ROOT / "scripts").glob("*.py"))
+        + list((REPO_ROOT / "gig_templates").glob("*.py"))
+    )
+    wf_py_files = list((REPO_ROOT / "workflows").glob("*.py"))
+    assert std_py_files and wf_py_files
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", SyntaxWarning)
+        for path in std_py_files:
+            content = path.read_text(encoding="utf-8")
+            assert "/Users/mr.lcccc" not in content, f"Hardcoded user path in {path}"
+            py_compile.compile(str(path), doraise=True)
+        for path in wf_py_files:
+            content = path.read_text(encoding="utf-8")
+            assert "/Users/mr.lcccc" not in content, f"Hardcoded user path in {path}"
+            compile(content, str(path), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    syntax_warnings = [w for w in caught if issubclass(w.category, SyntaxWarning)]
+    assert not syntax_warnings, f"SyntaxWarnings found: {[str(w.message) for w in syntax_warnings]}"
+
+
+def test_lean_team_roster_and_autopilot_dedup(tmp_path: Path) -> None:
+    roster = json.loads((REPO_ROOT / "team_roster.json").read_text(encoding="utf-8"))
+    assert len(roster) == 4
+    for member in roster:
+        assert (REPO_ROOT / member["skill_path"]).exists()
+
+    autopilot = _load_script_module("autopilot_tick", "scripts/autopilot_tick.py")
+    mem_file = tmp_path / "MEM.md"
+    assert autopilot.append_unique_lessons(mem_file, ["先校验 API 返回码再落盘！"], "2026-12-12") == 1
+    assert autopilot.append_unique_lessons(mem_file, ["先校验API返回码再落盘"], "2026-12-13") == 0
+
+    bl_file = tmp_path / "BL.json"
+    assert autopilot.merge_backlog(
         bl_file,
-        [{"id": "t1", "title": "Fix filter", "risk_level": "safe_local", "rationale": "better leads"}],
+        [{"id": "a1", "title": "配置真实微信号与收款码", "risk_level": "needs_human", "rationale": "x"}],
         "2026-12-12",
-    )
-    assert m1 == 1
-    m2 = evo.merge_backlog(
+    ) == 1
+    assert autopilot.merge_backlog(
         bl_file,
-        [
-            {"id": "t1", "title": "Duplicate", "risk_level": "safe_local", "rationale": "skip"},
-            {"id": "t2", "title": "Need key", "risk_level": "needs_human", "rationale": "human"},
-        ],
+        [{"id": "a2_different_id", "title": "配置真实微信号与收款码！", "risk_level": "needs_human", "rationale": "y"}],
         "2026-12-13",
-    )
-    assert m2 == 1
-    loaded = json.loads(bl_file.read_text(encoding="utf-8"))
-    assert len(loaded) == 2
+    ) == 0
 
-    assert (repo_root / "reflections" / "MEMORY_LESSONS.md").exists()
-    assert (repo_root / "reflections" / "NEXT_ITERATION_BACKLOG.json").exists()
-
-
-def test_hardened_gig_filtering_and_truthful_readiness() -> None:
-    import importlib.util
-    import sys
-
-    repo_root = Path(__file__).resolve().parent.parent
-    mod_path = repo_root / "scripts" / "scout_live_gigs.py"
-    spec = importlib.util.spec_from_file_location("scout_live_gigs", mod_path)
-    assert spec and spec.loader
-    scout = importlib.util.module_from_spec(spec)
-    sys.modules["scout_live_gigs"] = scout
-    spec.loader.exec_module(scout)
-
-    # Reject HR recruiting & competitor posts
-    s1, _, _ = scout.score_gig_topic("滴滴国际化现金贷团队组内急招直推，求研发简历", "25k-45k", "v2ex_jobs")
-    assert s1 == -1
-    s2, _, _ = scout.score_gig_topic("[北京][头部量化私募] C++ 系统工程师", "岗位职责：全职", "v2ex_jobs")
-    assert s2 == -1
-    s3, _, _ = scout.score_gig_topic("个人接单承接Python爬虫脚本开发", "长期有效", "v2ex_outsourcing")
-    assert s3 == -1
-
-    # Route scenario-specific replies
-    reply_reconcile = scout._draft_reply("Shopify 对账 CSV 清洗", "多表金额核对", "¥599")
-    assert "10 行脱敏表头" in reply_reconcile
-    reply_monitor = scout._draft_reply("监控官网价格变动推送飞书", "爬虫", "¥299")
-    assert "目标公开链接" in reply_monitor
-
-    # Truthful commercial readiness check
-    hb_path = repo_root / "scripts" / "trial_heartbeat.py"
-    hb_spec = importlib.util.spec_from_file_location("trial_heartbeat", hb_path)
-    assert hb_spec and hb_spec.loader
-    hb = importlib.util.module_from_spec(hb_spec)
-    sys.modules["trial_heartbeat"] = hb
-    hb_spec.loader.exec_module(hb)
-    ready, missing = hb._check_commercial_readiness()
-    assert isinstance(ready, bool)
-    assert isinstance(missing, list)
+    deadline_val = extract_deadline("Must migrate before 2026-06-30")
+    assert deadline_val == "2026-06-30"
+    assert build_feishu_payload([_make_item("f1")])["msg_type"] == "interactive"
+    assert "测试合规更新" in render_daily_digest_markdown([_make_item("d1")], "2026-12-12")

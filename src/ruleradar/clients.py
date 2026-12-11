@@ -16,10 +16,24 @@ from ruleradar.models import AnalyzedItem, SeverityLevel
 
 MONTHLY_ULTRA_COST_CNY = 1450.0
 
-PlanType = Literal["trial_19_9", "pro_399", "agency_1299", "custom_gig"]
+PlanType = Literal[
+    "family_split",
+    "trial_19_9",
+    "pro_399",
+    "agency_1299",
+    "visual_pack",
+    "report_199",
+    "custom_299",
+    "custom_599",
+    "custom_gig",
+]
 ChannelType = Literal["feishu", "wecom", "custom", "none"]
 
 _SEVERITY_RANK: dict[SeverityLevel, int] = {"critical": 0, "warning": 1, "info": 2}
+
+
+def _today_iso() -> str:
+    return datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
 
 
 class ClientSubscription(BaseModel):
@@ -33,12 +47,9 @@ class ClientSubscription(BaseModel):
     platforms: list[str] = Field(default_factory=list, description="Empty means all platforms")
     min_severity: SeverityLevel = "warning"
     amount_paid_cny: float = 0.0
+    paid_at: str = Field(default_factory=_today_iso, description="Payment date YYYY-MM-DD")
     expires_at: str = Field(description="Expiration date YYYY-MM-DD")
     active: bool = True
-
-
-def _today_iso() -> str:
-    return datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
 
 
 def _make_client_id(name: str, plan: str) -> str:
@@ -102,6 +113,7 @@ class ClientRegistry:
             platforms=[p.strip() for p in (platforms or []) if p.strip()],
             min_severity=min_severity,
             amount_paid_cny=float(amount_paid_cny),
+            paid_at=base_date.isoformat(),
             expires_at=expires_at,
             active=True,
         )
@@ -138,13 +150,16 @@ class ClientRegistry:
         return filtered
 
     def revenue_summary(self, today_iso: str | None = None) -> dict:
-        """Compute Ultra ¥1,450/mo break-even progress and renewal alerts."""
+        """Compute current billing-month Ultra ¥1,450 break-even progress and renewal alerts."""
         today_str = today_iso or _today_iso()
         today_dt = date.fromisoformat(today_str)
         soon_dt = (today_dt + timedelta(days=3)).isoformat()
+        month_prefix = today_str[:7]
 
         clients = self.load()
-        total_paid = round(sum(c.amount_paid_cny for c in clients), 2)
+        month_clients = [c for c in clients if (c.paid_at or "").startswith(month_prefix)]
+        total_paid = round(sum(c.amount_paid_cny for c in month_clients), 2)
+        lifetime_paid = round(sum(c.amount_paid_cny for c in clients), 2)
         remaining = round(max(0.0, MONTHLY_ULTRA_COST_CNY - total_paid), 2)
         recovery_pct = round((total_paid / MONTHLY_ULTRA_COST_CNY) * 100, 1)
         active_clients = [c for c in clients if c.active and c.expires_at >= today_str]
@@ -154,11 +169,14 @@ class ClientRegistry:
             if today_str <= c.expires_at <= soon_dt
         ]
         return {
+            "billing_month": month_prefix,
             "monthly_cost_cny": MONTHLY_ULTRA_COST_CNY,
             "total_paid_cny": total_paid,
             "remaining_to_break_even_cny": remaining,
             "recovery_pct": recovery_pct,
-            "total_orders": len(clients),
+            "total_orders": len(month_clients),
+            "lifetime_paid_cny": lifetime_paid,
+            "lifetime_orders": len(clients),
             "active_count": len(active_clients),
             "expiring_within_3d": expiring_soon,
         }

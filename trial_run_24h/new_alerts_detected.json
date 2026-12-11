@@ -27,6 +27,15 @@
     "summary_raw": "Write off order balances with the GraphQL Admin API As of API version 2027-01, the GraphQL Admin API adds the orderCreateWriteOff and orderReverseWriteOffs mutations, plus new fields that let you read write-offs on orders. You can use these to waive all or part of an order’s outstanding balance that a merchant chooses not to collect, without recording a payment. The Customer Account API also exposes the total written-off amount on an order so customers can see it. Merchants can already waive balances in the Shopify admin, so orders that your app reads might already include write-offs. If your app reconciles orders, such as an ERP or accounting app, then record the WriteOffSale entries in each order’s sales agreements. In earlier API versions, these sales appear as UnknownSale with the UNKNOWN line type. To read write-offs, your app needs only the read_orders access scope . To create or reverse write-offs, request the write_order_write_offs access scope. No action is required. If you want to support write-offs in your app, or reconcile them correctly, see Write off order balances to learn how to write off balances, record write-offs, handle reversals, and subscribe to write-off c..."
   },
   {
+    "item_id": "9cfa84c460758bcc",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Polaris 2.1-r.c available to test",
+    "link": "https://shopify.dev/changelog/polaris-2-1-r-c-1",
+    "published_at": "2026-12-11",
+    "summary_raw": "The Polaris 2.1 release candidate brings new picker, field, and table components; adds selection, sorting, filters, and nested rows to the table component; fixes many accessibility and layout bugs; and raises the minimum supported browsers. It's now available to test."
+  },
+  {
     "item_id": "ec330e351818b787",
     "source_id": "shopify_merchant",
     "platform": "Shopify",
@@ -34,5 +43,32 @@
     "link": "https://changelog.shopify.com/posts/export-your-store-activity-log-as-a-csv-file",
     "published_at": "2026-12-11",
     "summary_raw": "You can now export the Store activity log to a CSV file, so you can review changes in a spreadsheet, share them with an auditor, or keep your own records. Filter the log to the changes you want, click Export , and Shopify emails you a download link when the file is ready. Each export includes up to 1,000,000 entries, with who made each change, what changed, and when. From Settings > General > Store activity log : Filter the log to the changes you want. If you don't set a date range, the export covers the last 18 months. Click Export , choose CSV for Excel, Numbers, or other spreadsheet programs or Plain CSV file , and then click Export . When the export is ready, Shopify emails you a download link. Larger exports arrive as a ZIP file or as several CSV files. Each row shows when the change happened, who made it, what they did, the resource it affected, and the changed fields with their previous and new values. For sign-in and access entries, such as accessing the store or inviting staff, the export also includes the IP address, user agent, and session ID. Things to know: Anyone who can view the Store activity log can export it. Staff who can view only their own activity export on..."
+  },
+  {
+    "item_id": "65b25c49ca926868",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Initial Notification: PayPal Live Site Maintenance (PP-LIVE-110458)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110458",
+    "published_at": "2026-11-05",
+    "summary_raw": "Initial Notification: On Wednesday November 4th PayPal's Venmo brand will be performing routine maintenance activity. There is a possibility some users could experience service interruption for up to 60 seconds during the maintenance period. Impact Window: Thursday November 5th at 9:00am to 9:30am GMT. Oct 30, 00:33 UTC"
+  },
+  {
+    "item_id": "acffd5ff40519e85",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "Join the WordPress 7.2 Release Celebration Livestream",
+    "link": "https://wordpress.org/news/2026/11/7-2-release-celebration/",
+    "published_at": "2026-11-23",
+    "summary_raw": "On December 8, 2026, at 16:00 UTC, contributors to WordPress 7.2 will livestream the release, and you’re invited. Expect demos of what’s new and time to hear from the contributors themselves. Anyone can watch and ask questions. WordPress 7.2 will introduce Ipsum, a new default theme, and a new way to discover posts with /random […]"
+  },
+  {
+    "item_id": "669df4a220384317",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Introducing Cloud Workload Security: A policy check before cloud changes",
+    "link": "https://blog.cloudflare.com/introducing-cloud-workload-security/",
+    "published_at": "2026-12-10",
+    "summary_raw": "Most tools find cloud misconfigurations after they're live. Cloud Workload Security prevents them, blocking risky AWS, Google Cloud, and Cloudflare API calls before they take effect."
   }
 ]

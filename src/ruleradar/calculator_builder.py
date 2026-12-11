@@ -5,14 +5,19 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
+from ruleradar.html_common import CLIPBOARD_JS, COMMON_CSS, get_sku, render_topbar
+
 
 def build_calculator_page(config: dict, dist_dir: Path) -> Path:
     """Generate dist/calculator.html with live margin, ROAS break-even, and chargeback alerts."""
     dist_dir.mkdir(parents=True, exist_ok=True)
-    brand_name = html.escape(str(config.get("brand_name", "RuleRadar 出海合规哨兵")))
+    raw_brand = str(config.get("brand_name", "RuleRadar 出海合规哨兵"))
+    brand_name = html.escape(raw_brand)
     contact_wechat = html.escape(str(config.get("contact_wechat", "RuleRadar_VIP")))
     qr_image = html.escape(str(config.get("payment_qr_image", "./qr-pay.png")))
     cta_note = html.escape(str(config.get("cta_note", "支持先免费试听 3 天贵司群推送，满意再付费。")))
+    trial_price = html.escape(str((config.get("pricing_trial") or {}).get("price", "¥19.9/首月")))
+    sku_299 = html.escape(get_sku(config, "custom_299", "¥299 一口价")["price"])
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -21,59 +26,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>独立站真实净利、ROAS 生死线与拒付风控计算器 — {brand_name}</title>
   <style>
-    :root {{
-      --bg: #0b1020;
-      --surface: #121931;
-      --surface-2: #192242;
-      --border: #27345e;
-      --text: #eef2ff;
-      --muted: #98a6cc;
-      --primary: #5b8cff;
-      --primary-glow: rgba(91, 140, 255, 0.18);
-      --critical: #ff5d6c;
-      --critical-bg: rgba(255, 93, 108, 0.14);
-      --warning: #ffb84d;
-      --warning-bg: rgba(255, 184, 77, 0.14);
-      --info: #4dd4ac;
-      --info-bg: rgba(77, 212, 172, 0.14);
-      --radius: 14px;
-    }}
-    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #172347 0%, var(--bg) 52%);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }}
-    a {{ color: #8ab4ff; text-decoration: none; }}
-    .container {{ max-width: 1180px; margin: 0 auto; padding: 22px 20px 80px; }}
-    .topbar {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding: 12px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }}
-    .nav-links {{ display: flex; gap: 10px; flex-wrap: wrap; }}
-    .nav-link {{
-      padding: 7px 14px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      border: 1px solid transparent;
-    }}
-    .nav-link.active, .nav-link:hover {{
-      background: var(--primary-glow);
-      color: #fff;
-      border-color: rgba(91,140,255,0.4);
-    }}
+    {COMMON_CSS}
     .hero {{
       background: linear-gradient(135deg, rgba(91,140,255,0.16), rgba(77,212,172,0.08));
       border: 1px solid var(--border);
@@ -134,6 +87,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
     .good {{ color: var(--info); }}
     .warn {{ color: var(--warning); }}
     .bad {{ color: var(--critical); }}
+    .alert-stack {{ display: flex; flex-direction: column; gap: 8px; }}
     .alert-box {{
       border-radius: 12px;
       padding: 12px 14px;
@@ -154,21 +108,6 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
     .bar-seg {{ height: 100%; transition: width 0.2s ease; }}
     .breakdown {{ display: flex; flex-direction: column; gap: 6px; font-size: 13px; }}
     .bk-row {{ display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 4px; }}
-    .btn {{
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-    }}
-    .btn-primary {{
-      background: linear-gradient(135deg, #4b7bec, #3867d6);
-      border-color: #5b8cff;
-      color: #fff;
-    }}
     .cta-banner {{
       background: linear-gradient(135deg, rgba(91,140,255,0.14), rgba(255,184,77,0.1));
       border: 1px solid var(--primary);
@@ -180,49 +119,11 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
       align-items: center;
       gap: 18px;
     }}
-    .modal-backdrop {{
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 18, 0.78);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }}
-    .modal-backdrop.open {{ display: flex; }}
-    .modal {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      max-width: 520px;
-      width: 100%;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }}
-    .meta-box {{
-      background: var(--surface-2);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }}
   </style>
 </head>
 <body>
   <div class="container">
-    <nav class="topbar">
-      <strong>{brand_name}</strong>
-      <div class="nav-links">
-        <a class="nav-link" href="./index.html">📡 合规预警看板</a>
-        <a class="nav-link active" href="./calculator.html">🧮 独立站毛利&拒付生死线计算器</a>
-        <a class="nav-link" href="./portfolio.html">⚡ 24h 极速定制与作品集</a>
-      </div>
-    </nav>
+    {render_topbar(raw_brand, "calculator")}
 
     <section class="hero">
       <h1>跨境独立站「真实到手净利 · ROAS 生死线 · 拒付风控」计算器</h1>
@@ -307,7 +208,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
           </div>
         </div>
 
-        <div id="riskAlert" class="alert-box alert-ok"></div>
+        <div id="riskAlerts" class="alert-stack"></div>
 
         <div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">每单现金流去向拆解</div>
@@ -318,7 +219,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
           <button class="btn btn-primary" onclick="downloadReport()">导出单品测算诊断书 (.md)</button>
-          <button class="btn" onclick="openQrModal('定制自动化算账/监控脚本 (¥299起)')">定制我司专属财务/ERP脚本</button>
+          <button class="btn" onclick="openQrModal('定制自动化算账/监控脚本 ({sku_299}起)')">定制我司专属财务/ERP脚本</button>
         </div>
       </section>
     </div>
@@ -326,11 +227,11 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
     <section class="cta-banner">
       <div style="max-width:680px;">
         <h3 style="font-size:20px;margin-bottom:6px;">想每天 17:30 自动收到 Shopify / Stripe / PayPal 最新费率、风控与 API 变动告警？</h3>
-        <p style="font-size:14px;color:var(--muted);">最低 <strong>¥19.9 体验 30 天群推送</strong>；需要帮你定制「全店 SKU 自动毛利巡检 / 竞品监控 / 飞书财务日报」脚本？<strong>¥299 起 24 小时交付</strong>。</p>
+        <p style="font-size:14px;color:var(--muted);">最低 <strong>{trial_price}</strong> 体验群推送；需要帮你定制「全店 SKU 自动毛利巡检 / 竞品监控 / 飞书财务日报」脚本？<strong>{sku_299} 起 24 小时交付</strong>。</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn" onclick="openQrModal('30天破冰体验卡 (¥19.9)')">¥19.9 开通 30 天群告警</button>
-        <button class="btn btn-primary" onclick="openQrModal('跨境自动化脚本定制 (¥299起)')">联系定制脚本 / 扫码付款</button>
+        <button class="btn" onclick="openQrModal('30天破冰体验卡 ({trial_price})')">{trial_price} 开通群告警</button>
+        <button class="btn btn-primary" onclick="openQrModal('跨境自动化脚本定制 ({sku_299}起)')">联系定制脚本 / 扫码付款</button>
       </div>
     </section>
   </div>
@@ -379,9 +280,10 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
       const hiddenTotal = feePlatform + feeGateway + feeRefund + feeChargeback + feeTax;
 
       const contribBeforeAds = aov - cogs - hiddenTotal;
+      const canBreakEven = contribBeforeAds > 0.01;
       const netProfit = contribBeforeAds - cpa;
       const netMarginPct = (netProfit / aov) * 100;
-      const breakEvenRoas = contribBeforeAds > 0.01 ? (aov / contribBeforeAds) : 99.9;
+      const breakEvenRoasText = canBreakEven ? (aov / contribBeforeAds).toFixed(2) : '无法回本（单品广告前已亏损）';
       const actualRoas = cpa > 0.01 ? (aov / cpa) : 0;
 
       const netUsdEl = document.getElementById('netUsd');
@@ -394,21 +296,43 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
       marginEl.className = 'kpi-val ' + (netMarginPct >= 15 ? 'good' : (netMarginPct >= 0 ? 'warn' : 'bad'));
 
       document.getElementById('actualRoas').textContent = '当前投放 ROAS: ' + actualRoas.toFixed(2);
-      document.getElementById('breakEvenRoas').textContent = contribBeforeAds > 0.01 ? breakEvenRoas.toFixed(2) : '无法回本';
+      const roasEl = document.getElementById('breakEvenRoas');
+      roasEl.textContent = canBreakEven ? breakEvenRoasText : '无法回本';
+      roasEl.className = 'kpi-val ' + (canBreakEven ? 'warn' : 'bad');
       document.getElementById('maxCpa').textContent = '最高可承受 CPA: $' + Math.max(0, contribBeforeAds).toFixed(2);
       document.getElementById('hiddenCost').textContent = '$' + hiddenTotal.toFixed(2);
 
-      const alertBox = document.getElementById('riskAlert');
+      const alertsHtml = [];
       if (cbPct * 100 >= 0.75) {{
-        alertBox.className = 'alert-box alert-critical';
-        alertBox.innerHTML = '🔴 <strong>拒付风控红线告警：</strong>当前拒付率 ' + (cbPct * 100).toFixed(2) + '% 已逼近或突破 Stripe / PayPal 行业监管阈值（0.75%–1.0%），极易触发滚动保证金冻结或封号！';
-      }} else if (netProfit < 0) {{
-        alertBox.className = 'alert-box alert-warning';
-        alertBox.innerHTML = '🟡 <strong>现金流倒挂提醒：</strong>单单净亏 $' + Math.abs(netProfit).toFixed(2) + '，必须将 ROAS 拉高至 ' + breakEvenRoas.toFixed(2) + ' 以上或降低网关与退货损耗。';
-      }} else {{
-        alertBox.className = 'alert-box alert-ok';
-        alertBox.innerHTML = '🟢 <strong>财务模型健康：</strong>扣除全部隐形抽佣与退货拒付后，每单净赚 ¥' + (netProfit * fx).toFixed(2) + '，拒付率处于安全区。';
+        alertsHtml.push(
+          '<div class="alert-box alert-critical">🔴 <strong>拒付风控红线告警：</strong>当前拒付率 ' +
+          (cbPct * 100).toFixed(2) +
+          '% 已逼近或突破 Stripe / PayPal 行业监管阈值（0.75%–1.0%），极易触发滚动保证金冻结或封号！</div>'
+        );
       }}
+      if (!canBreakEven) {{
+        alertsHtml.push(
+          '<div class="alert-box alert-critical">🔴 <strong>商品模型不可行：</strong>扣除货物流与隐形手续费后广告前已亏损 $' +
+          Math.abs(contribBeforeAds).toFixed(2) +
+          '/单，即便 0 广告费也无法回本，必须先提价或压低退货/采购成本！</div>'
+        );
+      }} else if (netProfit < 0) {{
+        alertsHtml.push(
+          '<div class="alert-box alert-warning">🟡 <strong>现金流倒挂提醒：</strong>单单净亏 $' +
+          Math.abs(netProfit).toFixed(2) +
+          '，必须将 ROAS 拉高至 ' +
+          breakEvenRoasText +
+          ' 以上或降低网关与退货损耗。</div>'
+        );
+      }}
+      if (!alertsHtml.length) {{
+        alertsHtml.push(
+          '<div class="alert-box alert-ok">🟢 <strong>财务模型健康：</strong>扣除全部隐形抽佣与退货拒付后，每单净赚 ¥' +
+          (netProfit * fx).toFixed(2) +
+          '，拒付率处于安全区。</div>'
+        );
+      }}
+      document.getElementById('riskAlerts').innerHTML = alertsHtml.join('');
 
       const cogsPct = Math.min(100, (cogs / aov) * 100);
       const hidPct = Math.min(100 - cogsPct, (hiddenTotal / aov) * 100);
@@ -435,7 +359,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
         `- 退货+拒付均摊+税备: $${{(feeRefund+feeChargeback+feeTax).toFixed(2)}}\\n` +
         `- 广告 CPA: $${{cpa.toFixed(2)}}\\n` +
         `- **真实单单净利: $${{netProfit.toFixed(2)}} (¥${{(netProfit*fx).toFixed(2)}}) / 净利率 ${{netMarginPct.toFixed(1)}}%**\\n` +
-        `- **盈亏平衡 ROAS 生死线: ${{breakEvenRoas.toFixed(2)}}**\\n`;
+        `- **盈亏平衡 ROAS 生死线: ${{breakEvenRoasText}}**\\n`;
     }}
 
     function downloadReport() {{
@@ -457,34 +381,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
       document.getElementById('qrModal').classList.remove('open');
     }}
 
-    function copyTextWithFallback(text, successMsg) {{
-      if (navigator.clipboard && window.isSecureContext) {{
-        navigator.clipboard.writeText(text).then(
-          () => alert(successMsg),
-          () => fallbackExecCopy(text, successMsg)
-        );
-      }} else {{
-        fallbackExecCopy(text, successMsg);
-      }}
-    }}
-    function fallbackExecCopy(text, successMsg) {{
-      try {{
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) {{
-          alert(successMsg);
-          return;
-        }}
-      }} catch (e) {{}}
-      window.prompt('当前浏览器限制自动复制，请长按全选下方微信号：', text);
-    }}
+    {CLIPBOARD_JS}
 
     function copyWechat() {{
       const txt = document.getElementById('wxIdText').textContent;

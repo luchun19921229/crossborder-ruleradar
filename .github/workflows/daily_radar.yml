@@ -6,6 +6,10 @@ on:
     - cron: "30 9 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: ruleradar-pages
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pages: write
@@ -14,6 +18,9 @@ permissions:
 jobs:
   sync-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,9 +44,9 @@ jobs:
             echo "::warning::GEMINI_API_KEY secret is not set; skipping sync overwrite to preserve curated snapshot quality."
             uv run ruleradar build-site
           else
-            uv run ruleradar sync --limit-per-source 5 --notify
+            uv run ruleradar sync --limit-per-source 5 --require-llm --notify
           fi
-          rm -f dist/promo-cards.html
+          rm -f dist/promo-cards.html dist/gig-factory-kit.html
 
       - name: Commit updated snapshot and dist artifacts
         run: |

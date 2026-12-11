@@ -45,5 +45,24 @@
       "真实微信号",
       "dist/qr-pay.png"
     ]
+  },
+  {
+    "timestamp": "2026-12-12 01:17:54 CST",
+    "label": "Refactor-Verify",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 1522,
+    "new_alerts_pending": 8,
+    "auto_synced": false,
+    "v2ex_ok": true,
+    "qualified_gigs_count": 0,
+    "assets_ok": true,
+    "missing_assets": [],
+    "commercial_ready": false,
+    "commercial_missing": [
+      "真实微信号",
+      "dist/qr-pay.png",
+      "GEMINI_API_KEY"
+    ]
   }
 ]

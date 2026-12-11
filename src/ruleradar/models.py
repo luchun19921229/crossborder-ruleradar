@@ -42,7 +42,8 @@ class RuleImpactCard(BaseModel):
         description="Concise, actionable Chinese headline summarizing the change (<= 40 characters)."
     )
     affected_roles: list[str] = Field(
-        description="List of affected B2B roles in Chinese, e.g. Shopify独立站卖家, 建站/插件服务商, 跨境收单与财务, Amazon工具商."
+        min_length=1,
+        description="List of affected B2B roles in Chinese, e.g. Shopify独立站卖家, 建站/插件服务商, 跨境收单与财务, Amazon工具商.",
     )
     deadline: str = Field(
         description="Explicit cutoff date or rollout window if stated, otherwise '立即生效 / 持续关注'."
@@ -51,7 +52,8 @@ class RuleImpactCard(BaseModel):
         description="2-3 crisp sentences in plain Chinese explaining business or technical impact."
     )
     verification_steps_zh: list[str] = Field(
-        description="2-3 concrete, actionable steps to verify or remediate."
+        min_length=1,
+        description="2-3 concrete, actionable steps to verify or remediate.",
     )
     tags: list[str] = Field(
         description="2-4 short tags in Chinese such as API废弃, 结账与支付, 税务合规, SDK升级, 安全风控."

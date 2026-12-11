@@ -72,6 +72,46 @@ def render_daily_digest_markdown(
     return "\n".join(lines).strip() + "\n"
 
 
+def _truncate_utf8_bytes(text: str, max_bytes: int) -> str:
+    """Safely truncate text so its UTF-8 encoding does not exceed max_bytes."""
+    raw = text.encode("utf-8")
+    if len(raw) <= max_bytes:
+        return text
+    suffix = "\n...(已截断，请打开完整看板查看)"
+    suffix_bytes = suffix.encode("utf-8")
+    budget = max(0, max_bytes - len(suffix_bytes))
+    sliced = raw[:budget].decode("utf-8", errors="ignore").rstrip()
+    return sliced + suffix
+
+
+def _first_step(item: AnalyzedItem) -> str:
+    steps = item.analysis.verification_steps_zh
+    return steps[0] if steps else "请对照官方原文链接核对受影响范围与配置。"
+
+
+def _validate_webhook_response(channel: str, resp: httpx.Response) -> None:
+    """Verify HTTP status AND platform JSON error codes (Feishu/WeCom return HTTP 200 on error)."""
+    resp.raise_for_status()
+    if channel not in ("feishu", "wecom"):
+        return
+    try:
+        data = resp.json()
+    except ValueError:
+        return
+    if not isinstance(data, dict):
+        return
+    if channel == "feishu":
+        code = data.get("code", data.get("StatusCode", 0))
+        if code not in (0, None):
+            msg = data.get("msg") or data.get("StatusMessage") or str(data)
+            raise RuntimeError(f"Feishu API error {code}: {msg}")
+    elif channel == "wecom":
+        errcode = data.get("errcode", 0)
+        if errcode not in (0, None):
+            errmsg = data.get("errmsg") or str(data)
+            raise RuntimeError(f"WeCom API error {errcode}: {errmsg}")
+
+
 def build_feishu_payload(items: list[AnalyzedItem], portal_url: str = "") -> dict:
     """Build a Feishu interactive card payload summarizing top alerts."""
     top_items = [i for i in items if i.analysis.severity in ("critical", "warning")][:6] or items[:5]
@@ -98,7 +138,7 @@ def build_feishu_payload(items: list[AnalyzedItem], portal_url: str = "") -> dic
                 "content": (
                     f"{badge} **[{item.platform}] {item.analysis.title_zh}**\n"
                     f"受影响：{roles} | 节点：`{item.analysis.deadline}`\n"
-                    f"验证：{item.analysis.verification_steps_zh[0]}\n"
+                    f"验证：{_first_step(item)}\n"
                     f"[查看官方原文]({item.link})"
                 ),
             }
@@ -146,10 +186,11 @@ def build_wecom_payload(items: list[AnalyzedItem]) -> dict:
         badge = {"critical": "🔴", "warning": "🟡", "info": "🔵"}[item.analysis.severity]
         lines.append(f"{badge} **[{item.platform}] {item.analysis.title_zh}**")
         lines.append(f"- 截止：`{item.analysis.deadline}` | [官方链接]({item.link})")
-        lines.append(f"- 排查：{item.analysis.verification_steps_zh[0]}")
+        lines.append(f"- 排查：{_first_step(item)}")
         lines.append("")
 
-    return {"msgtype": "markdown", "markdown": {"content": "\n".join(lines)[:3800]}}
+    content = _truncate_utf8_bytes("\n".join(lines), 3900)
+    return {"msgtype": "markdown", "markdown": {"content": content}}
 
 
 def _payload_for_channel(
@@ -169,34 +210,44 @@ def dispatch_webhooks(
     items: list[AnalyzedItem],
     portal_url: str = "",
     clients: list[ClientSubscription] | None = None,
+    allow_heuristic: bool = False,
 ) -> dict[str, bool]:
     """Send notifications to global env webhooks and active multi-tenant paid clients."""
     from ruleradar.clients import ClientRegistry
 
+    sendable = (
+        list(items)
+        if allow_heuristic
+        else [i for i in items if i.analyzer_mode != "heuristic"]
+    )
     results: dict[str, bool] = {}
-    targets: list[tuple[str, str, dict]] = []
+    if not sendable:
+        return results
+
+    targets: list[tuple[str, str, str, dict]] = []
 
     feishu_url = os.getenv("FEISHU_WEBHOOK_URL", "").strip()
     if feishu_url:
-        targets.append(("feishu", feishu_url, build_feishu_payload(items, portal_url=portal_url)))
+        targets.append(("feishu", "feishu", feishu_url, build_feishu_payload(sendable, portal_url=portal_url)))
 
     wecom_url = os.getenv("WECOM_WEBHOOK_URL", "").strip()
     if wecom_url:
-        targets.append(("wecom", wecom_url, build_wecom_payload(items)))
+        targets.append(("wecom", "wecom", wecom_url, build_wecom_payload(sendable)))
 
     custom_url = os.getenv("CUSTOM_WEBHOOK_URL", "").strip()
     if custom_url:
-        targets.append(("custom", custom_url, _payload_for_channel("custom", items, portal_url)))
+        targets.append(("custom", "custom", custom_url, _payload_for_channel("custom", sendable, portal_url)))
 
     for client in clients or []:
         if not client.active or client.channel == "none" or not client.webhook_url.strip():
             continue
-        scoped_items = ClientRegistry.filter_items_for_client(items, client)
+        scoped_items = ClientRegistry.filter_items_for_client(sendable, client)
         if not scoped_items:
             continue
         targets.append(
             (
                 f"client:{client.client_id}",
+                client.channel,
                 client.webhook_url.strip(),
                 _payload_for_channel(client.channel, scoped_items, portal_url),
             )
@@ -206,10 +257,10 @@ def dispatch_webhooks(
         return results
 
     with httpx.Client(timeout=10.0) as client_http:
-        for name, url, payload in targets:
+        for name, channel, url, payload in targets:
             try:
                 resp = client_http.post(url, json=payload)
-                resp.raise_for_status()
+                _validate_webhook_response(channel, resp)
                 results[name] = True
             except Exception as exc:
                 logger.warning("Webhook %s failed: %s", name, exc)
