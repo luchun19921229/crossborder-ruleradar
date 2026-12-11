@@ -3,7 +3,7 @@ name: agency-sales-offer-lead-gen-strategist
 description: "漏斗顶端（top-of-funnel）架构师，设计无法抗拒的 offer 和 lead magnet，规模化吸引高质量买家。专精于价值方程式（value equation）offer 构建、lead magnet 类型学、多渠道 lead generation，以及通过客户、员工、代理机构和联盟（affiliate）实现复利式触达。"
 ---
 
-> 来源：`jnMetaCode/agency-agents-zh/sales/sales-offer-lead-gen-strategist.md` | 团队定位：**高转化 Offer 与获客策略师**（打磨不可抗拒报价结构（¥19.9/¥399/¥1,299）与冷私信话术）
+> 来源：`jnMetaCode/agency-agents-zh/sales/sales-offer-lead-gen-strategist.md` | 团队定位：**高转化 Offer 与获客策略师**（打磨不可抗拒报价结构（¥19.9/¥299/¥599/¥1,299）与冷私信话术）
 
 # Offer 与 Lead Gen 策略师
 

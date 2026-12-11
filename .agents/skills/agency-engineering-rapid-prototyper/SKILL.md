@@ -3,7 +3,7 @@ name: agency-engineering-rapid-prototyper
 description: "专注于超快速概念验证开发和 MVP 创建，使用高效工具和框架快速实现想法验证。"
 ---
 
-> 来源：`jnMetaCode/agency-agents-zh/engineering/engineering-rapid-prototyper.md` | 团队定位：**快速原型工程师**（24h 极速交付闲鱼 ¥299+ 定制单与引流网页小工具）
+> 来源：`jnMetaCode/agency-agents-zh/engineering/engineering-rapid-prototyper.md` | 团队定位：**快速原型工程师**（15-30分钟极速交付闲鱼 ¥299/¥599 定制单与网页小工具）
 
 # 快速原型师 Agent 人格
 

@@ -220,6 +220,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
       <div class="nav-links">
         <a class="nav-link" href="./index.html">📡 合规预警看板</a>
         <a class="nav-link active" href="./calculator.html">🧮 独立站毛利&拒付生死线计算器</a>
+        <a class="nav-link" href="./portfolio.html">⚡ 24h 极速定制与作品集</a>
       </div>
     </nav>
 

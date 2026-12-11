@@ -8,8 +8,10 @@ import json
 from pathlib import Path
 
 from ruleradar.calculator_builder import build_calculator_page
+from ruleradar.gig_kit_builder import build_gig_kit
 from ruleradar.models import AnalyzedItem
 from ruleradar.notifier import render_daily_digest_markdown
+from ruleradar.portfolio_builder import build_portfolio_page
 from ruleradar.promo_builder import build_promo_studio
 from ruleradar.sources import DEFAULT_SOURCES
 
@@ -380,6 +382,7 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
       <div class="nav-links">
         <a class="nav-link active" href="./index.html">📡 合规预警看板</a>
         <a class="nav-link" href="./calculator.html">🧮 独立站毛利&拒付生死线计算器</a>
+        <a class="nav-link" href="./portfolio.html">⚡ 24h 极速定制与作品集</a>
       </div>
     </nav>
 
@@ -697,5 +700,8 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     out_html = dist_dir / "index.html"
     out_html.write_text(html_doc, encoding="utf-8")
     build_calculator_page(config=config, dist_dir=dist_dir)
-    build_promo_studio(items=items, config=config, owner_dir=dist_dir.parent / "owner")
+    build_portfolio_page(config=config, dist_dir=dist_dir)
+    owner_dir = dist_dir.parent / "owner"
+    build_promo_studio(items=items, config=config, owner_dir=owner_dir)
+    build_gig_kit(config=config, owner_dir=owner_dir)
     return out_html

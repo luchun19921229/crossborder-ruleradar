@@ -155,8 +155,11 @@ def test_notifiers_and_site_builder(tmp_path: Path) -> None:
     assert (tmp_path / "dist" / "daily-digest.md").exists()
     assert (tmp_path / "dist" / "feed.json").exists()
     assert (tmp_path / "dist" / "calculator.html").exists()
+    assert (tmp_path / "dist" / "portfolio.html").exists()
     assert not (tmp_path / "dist" / "promo-cards.html").exists()
+    assert not (tmp_path / "dist" / "gig-factory-kit.html").exists()
     assert (tmp_path / "owner" / "promo-cards.html").exists()
+    assert (tmp_path / "owner" / "gig-factory-kit.html").exists()
     promo_html = (tmp_path / "owner" / "promo-cards.html").read_text(encoding="utf-8")
     assert "\\n" not in promo_html
     assert "copyTextWithFallback" in promo_html
@@ -271,10 +274,41 @@ def test_workspace_ai_team_roster_and_skills() -> None:
     roster_file = repo_root / "team_roster.json"
     assert roster_file.exists()
     roster = json.loads(roster_file.read_text(encoding="utf-8"))
-    assert len(roster) == 9
+    assert len(roster) == 13
     for member in roster:
         skill_path = repo_root / member["skill_path"]
         assert skill_path.exists(), f"Missing {skill_path}"
         content = skill_path.read_text(encoding="utf-8")
         assert content.startswith("---\n")
         assert f"name: {member['skill_name']}" in content
+
+
+def test_excel_reconcile_starter(tmp_path: Path) -> None:
+    import importlib.util
+
+    repo_root = Path(__file__).resolve().parent.parent
+    mod_path = repo_root / "gig_templates" / "excel_reconcile_starter.py"
+    spec = importlib.util.spec_from_file_location("excel_reconcile_starter", mod_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    import sys
+    sys.modules["excel_reconcile_starter"] = mod
+    spec.loader.exec_module(mod)
+
+    orders_csv = tmp_path / "orders.csv"
+    gateway_csv = tmp_path / "gateway.csv"
+    orders_csv.write_text(
+        "order_id,total_amount\nORD-1,100.00\nORD-2,200.00\nORD-3,50.00\n",
+        encoding="utf-8",
+    )
+    gateway_csv.write_text(
+        "order_id,gross_amount\nORD-1,100.00\nORD-2,175.00\nORD-4,88.00\n",
+        encoding="utf-8",
+    )
+    out_csv = tmp_path / "diff.csv"
+    out_md = tmp_path / "report.md"
+    diffs = mod.reconcile_csv(orders_csv, gateway_csv, out_csv, out_md)
+    diff_ids = {d.order_id for d in diffs}
+    assert diff_ids == {"ORD-2", "ORD-3", "ORD-4"}
+    assert out_csv.exists()
+    assert out_md.exists()

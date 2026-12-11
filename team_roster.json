@@ -18,6 +18,15 @@
     "skill_path": ".agents/skills/agency-chief-financial-officer/SKILL.md"
   },
   {
+    "skill_name": "agency-chief-operating-officer",
+    "agent_name": "首席运营官（COO）",
+    "role_zh": "COO 首席运营官",
+    "department": "company",
+    "mission": "10天军令状日结调度与15分钟标准化交付流水线",
+    "source_path": "vendor/agency-agents-zh/company/chief-operating-officer.md",
+    "skill_path": ".agents/skills/agency-chief-operating-officer/SKILL.md"
+  },
+  {
     "skill_name": "agency-marketing-cross-border-ecommerce",
     "agent_name": "跨境电商运营专家",
     "role_zh": "跨境电商运营专家",
@@ -40,7 +49,7 @@
     "agent_name": "私域流量运营师",
     "role_zh": "私域运营专家",
     "department": "marketing",
-    "mission": "设计微信朋友圈、5分钟欢迎语与 3 天试听转年付成交SOP",
+    "mission": "设计微信朋友圈、5分钟欢迎语与试听转年付成交SOP",
     "source_path": "vendor/agency-agents-zh/marketing/marketing-private-domain-operator.md",
     "skill_path": ".agents/skills/agency-marketing-private-domain-operator/SKILL.md"
   },
@@ -49,16 +58,43 @@
     "agent_name": "Offer 与 Lead Gen 策略师",
     "role_zh": "高转化 Offer 与获客策略师",
     "department": "sales",
-    "mission": "打磨不可抗拒报价结构（¥19.9/¥399/¥1,299）与冷私信话术",
+    "mission": "打磨不可抗拒报价结构（¥19.9/¥299/¥599/¥1,299）与冷私信话术",
     "source_path": "vendor/agency-agents-zh/sales/sales-offer-lead-gen-strategist.md",
     "skill_path": ".agents/skills/agency-sales-offer-lead-gen-strategist/SKILL.md"
+  },
+  {
+    "skill_name": "agency-sales-outbound-strategist",
+    "agent_name": "Outbound 策略师",
+    "role_zh": "精准拓客猎单官",
+    "department": "sales",
+    "mission": "主动去闲鱼/V2EX/小红书需求池截流拿单，绝不干等",
+    "source_path": "vendor/agency-agents-zh/sales/sales-outbound-strategist.md",
+    "skill_path": ".agents/skills/agency-sales-outbound-strategist/SKILL.md"
+  },
+  {
+    "skill_name": "agency-design-video-prompt-engineer",
+    "agent_name": "视频提示词工程师",
+    "role_zh": "视频提示词工程师",
+    "department": "design",
+    "mission": "榨干 Google Flow / Omni 1.2 Flash 商拍短视频产能",
+    "source_path": "vendor/agency-agents-zh/design/design-video-prompt-engineer.md",
+    "skill_path": ".agents/skills/agency-design-video-prompt-engineer/SKILL.md"
+  },
+  {
+    "skill_name": "agency-design-image-prompt-engineer",
+    "agent_name": "图像提示词工程师",
+    "role_zh": "图像提示词工程师",
+    "department": "design",
+    "mission": "榨干 Nano Banana 3 8K商拍/透明抠图/分层SVG产能",
+    "source_path": "vendor/agency-agents-zh/design/design-image-prompt-engineer.md",
+    "skill_path": ".agents/skills/agency-design-image-prompt-engineer/SKILL.md"
   },
   {
     "skill_name": "agency-engineering-rapid-prototyper",
     "agent_name": "快速原型师",
     "role_zh": "快速原型工程师",
     "department": "engineering",
-    "mission": "24h 极速交付闲鱼 ¥299+ 定制单与引流网页小工具",
+    "mission": "15-30分钟极速交付闲鱼 ¥299/¥599 定制单与网页小工具",
     "source_path": "vendor/agency-agents-zh/engineering/engineering-rapid-prototyper.md",
     "skill_path": ".agents/skills/agency-engineering-rapid-prototyper/SKILL.md"
   },

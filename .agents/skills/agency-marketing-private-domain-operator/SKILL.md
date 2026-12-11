@@ -3,7 +3,7 @@ name: agency-marketing-private-domain-operator
 description: "专注企业微信私域体系搭建的运营专家，精通企微SCRM、社群精细化运营、小程序商城集成、用户生命周期管理和全链路转化漏斗优化。"
 ---
 
-> 来源：`jnMetaCode/agency-agents-zh/marketing/marketing-private-domain-operator.md` | 团队定位：**私域运营专家**（设计微信朋友圈、5分钟欢迎语与 3 天试听转年付成交SOP）
+> 来源：`jnMetaCode/agency-agents-zh/marketing/marketing-private-domain-operator.md` | 团队定位：**私域运营专家**（设计微信朋友圈、5分钟欢迎语与试听转年付成交SOP）
 
 # 私域流量运营师
 
