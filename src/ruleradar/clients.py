@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 from typing import Literal
+import uuid
 
 from pydantic import BaseModel, Field
 
@@ -42,7 +43,7 @@ def _today_iso() -> str:
 
 def _make_client_id(name: str, plan: str) -> str:
     digest = hashlib.sha256(f"{name}::{plan}".encode("utf-8")).hexdigest()
-    return f"cli_{digest[:10]}"
+    return f"cli_{digest[:8]}_{uuid.uuid4().hex[:4]}"
 
 
 class ClientRegistry:
@@ -85,14 +86,15 @@ class ClientRegistry:
         platforms: list[str] | None = None,
         min_severity: SeverityLevel = "warning",
         today_iso: str | None = None,
+        client_id: str | None = None,
     ) -> ClientSubscription:
-        """Register or update a paying customer and return the saved record."""
+        """Register a paying order (or update if explicit client_id given) and save."""
         base_date = date.fromisoformat(today_iso or _today_iso())
         expires_at = (base_date + timedelta(days=days)).isoformat()
-        client_id = _make_client_id(name, plan)
+        resolved_id = client_id or _make_client_id(name, plan)
 
         record = ClientSubscription(
-            client_id=client_id,
+            client_id=resolved_id,
             name=name,
             plan=plan,
             channel=channel,
@@ -105,7 +107,7 @@ class ClientRegistry:
         )
 
         existing = self.load()
-        updated = [c for c in existing if c.client_id != client_id]
+        updated = [c for c in existing if c.client_id != resolved_id]
         updated.append(record)
         self.save(updated)
         return record

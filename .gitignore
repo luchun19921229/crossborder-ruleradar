@@ -10,3 +10,6 @@ data/clients.json
 *.egg-info/
 build/
 .DS_Store
+vendor/
+.ao-output/
+owner/

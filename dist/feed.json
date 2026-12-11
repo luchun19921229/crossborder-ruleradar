@@ -56,34 +56,6 @@
     "analyzer_mode": "curated"
   },
   {
-    "item_id": "725c55e1d9e61fad",
-    "source_id": "shopify_dev",
-    "platform": "Shopify",
-    "title": "New `blog_reference` and `list.blog_reference` metafield definition types",
-    "link": "https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference",
-    "published_at": "2026-12-11",
-    "summary_raw": "As of API version 2027-01, metafields can reference blogs in the shop's online store. The GraphQL Admin API and the Storefront API support two new metafield definition types, blog_reference and list.blog_reference . No action is required. What changed blog_reference stores one blog, and list.blog_reference stores a list of blogs. A value is the GID of a blog in the same shop, such as gid://shopify/Blog/123 . Only Shopify blogs are supported: the blogs that a merchant manages in Online Store > Blog posts . You can't reference a blog on another platform, such as a WordPress GUID. To link to an external blog, use a url metafield. Blog is now a member of the MetafieldReference union, so a metafield's reference and references fields return the blog. In Liquid, the metafield's value is a blog object, or a list of blogs. Example use cases Product guides: link a product to the blog that holds its care guides or how-to articles, and show the latest articles on the product page. Collection stories: link a collection to one or more blogs, for example a \"Lookbook\" blog for a seasonal collection. What to do Create a definition with type: \"blog_reference\" or type: \"list.blog_reference\" , set...",
-    "analysis": {
-      "severity": "info",
-      "title_zh": "Shopify 新增 blog_reference 元字段类型支持关联博客",
-      "affected_roles": [
-        "Shopify建站/插件服务商",
-        "Shopify独立站卖家"
-      ],
-      "deadline": "API 2027-01 起生效（无破坏性）",
-      "impact_summary_zh": "GraphQL Admin API 与 Storefront API 从 2027-01 起支持 blog_reference 与 list.blog_reference 两种元字段定义类型，允许商品或页面直接引用店铺 Online Store 内的博客 GID。现有元字段不受影响。",
-      "verification_steps_zh": [
-        "内容营销型 DTC 独立站可利用新元字段在商品详情页自动挂载测评或教程博客。",
-        "仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。"
-      ],
-      "tags": [
-        "SDK/接口更新",
-        "内容营销"
-      ]
-    },
-    "analyzer_mode": "curated"
-  },
-  {
     "item_id": "d02a7a95437c9362",
     "source_id": "shopify_dev",
     "platform": "Shopify",
@@ -108,6 +80,34 @@
       "tags": [
         "API升级",
         "Shopify Functions"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "725c55e1d9e61fad",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "New `blog_reference` and `list.blog_reference` metafield definition types",
+    "link": "https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01, metafields can reference blogs in the shop's online store. The GraphQL Admin API and the Storefront API support two new metafield definition types, blog_reference and list.blog_reference . No action is required. What changed blog_reference stores one blog, and list.blog_reference stores a list of blogs. A value is the GID of a blog in the same shop, such as gid://shopify/Blog/123 . Only Shopify blogs are supported: the blogs that a merchant manages in Online Store > Blog posts . You can't reference a blog on another platform, such as a WordPress GUID. To link to an external blog, use a url metafield. Blog is now a member of the MetafieldReference union, so a metafield's reference and references fields return the blog. In Liquid, the metafield's value is a blog object, or a list of blogs. Example use cases Product guides: link a product to the blog that holds its care guides or how-to articles, and show the latest articles on the product page. Collection stories: link a collection to one or more blogs, for example a \"Lookbook\" blog for a seasonal collection. What to do Create a definition with type: \"blog_reference\" or type: \"list.blog_reference\" , set...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 新增 blog_reference 元字段类型支持关联博客",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "API 2027-01 起生效（无破坏性）",
+      "impact_summary_zh": "GraphQL Admin API 与 Storefront API 从 2027-01 起支持 blog_reference 与 list.blog_reference 两种元字段定义类型，允许商品或页面直接引用店铺 Online Store 内的博客 GID。现有元字段不受影响。",
+      "verification_steps_zh": [
+        "内容营销型 DTC 独立站可利用新元字段在商品详情页自动挂载测评或教程博客。",
+        "仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。"
+      ],
+      "tags": [
+        "SDK/接口更新",
+        "内容营销"
       ]
     },
     "analyzer_mode": "curated"

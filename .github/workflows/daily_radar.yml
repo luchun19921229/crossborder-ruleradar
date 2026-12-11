@@ -24,7 +24,7 @@ jobs:
       - name: Set up Python 3.12 and dependencies
         run: uv sync --python 3.12
 
-      - name: Run live compliance radar sync
+      - name: Run live compliance radar sync (requires GEMINI_API_KEY for production quality)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-4-hydrogen' }}
@@ -32,7 +32,14 @@ jobs:
           WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
           CUSTOM_WEBHOOK_URL: ${{ secrets.CUSTOM_WEBHOOK_URL }}
           CLIENTS_JSON: ${{ secrets.CLIENTS_JSON }}
-        run: uv run ruleradar sync --limit-per-source 5 --notify
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning::GEMINI_API_KEY secret is not set; skipping sync overwrite to preserve curated snapshot quality."
+            uv run ruleradar build-site
+          else
+            uv run ruleradar sync --limit-per-source 5 --notify
+          fi
+          rm -f dist/promo-cards.html
 
       - name: Commit updated snapshot and dist artifacts
         run: |

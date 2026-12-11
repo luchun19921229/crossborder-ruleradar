@@ -155,7 +155,11 @@ def test_notifiers_and_site_builder(tmp_path: Path) -> None:
     assert (tmp_path / "dist" / "daily-digest.md").exists()
     assert (tmp_path / "dist" / "feed.json").exists()
     assert (tmp_path / "dist" / "calculator.html").exists()
-    assert (tmp_path / "dist" / "promo-cards.html").exists()
+    assert not (tmp_path / "dist" / "promo-cards.html").exists()
+    assert (tmp_path / "owner" / "promo-cards.html").exists()
+    promo_html = (tmp_path / "owner" / "promo-cards.html").read_text(encoding="utf-8")
+    assert "\\n" not in promo_html
+    assert "copyTextWithFallback" in promo_html
 
 
 def test_sources_count_and_client_registry(tmp_path: Path) -> None:
@@ -191,6 +195,28 @@ def test_sources_count_and_client_registry(tmp_path: Path) -> None:
     assert summary["total_paid_cny"] == 1318.9
     assert summary["remaining_to_break_even_cny"] == 131.1
     assert summary["active_count"] == 2
+
+    # Same customer buying two custom_gig orders must accumulate, not overwrite
+    registry.add_client(
+        name="Repeat Buyer",
+        plan="custom_gig",
+        amount_paid_cny=299.0,
+        days=30,
+        channel="none",
+        today_iso="2026-12-12",
+    )
+    registry.add_client(
+        name="Repeat Buyer",
+        plan="custom_gig",
+        amount_paid_cny=599.0,
+        days=30,
+        channel="none",
+        today_iso="2026-12-12",
+    )
+    summary2 = registry.revenue_summary(today_iso="2026-12-12")
+    assert summary2["total_orders"] == 4
+    assert summary2["total_paid_cny"] == 2216.9
+    assert summary2["remaining_to_break_even_cny"] == 0.0
 
     active = registry.active_webhook_clients(today_iso="2026-12-12")
     assert len(active) == 2
@@ -236,3 +262,19 @@ def test_sources_count_and_client_registry(tmp_path: Path) -> None:
     seller_a = next(c for c in active if c.name == "Seller A")
     scoped = registry.filter_items_for_client([shopify_crit, paypal_info], seller_a)
     assert [i.item_id for i in scoped] == ["s1"]
+
+
+def test_workspace_ai_team_roster_and_skills() -> None:
+    import json
+
+    repo_root = Path(__file__).resolve().parent.parent
+    roster_file = repo_root / "team_roster.json"
+    assert roster_file.exists()
+    roster = json.loads(roster_file.read_text(encoding="utf-8"))
+    assert len(roster) == 9
+    for member in roster:
+        skill_path = repo_root / member["skill_path"]
+        assert skill_path.exists(), f"Missing {skill_path}"
+        content = skill_path.read_text(encoding="utf-8")
+        assert content.startswith("---\n")
+        assert f"name: {member['skill_name']}" in content

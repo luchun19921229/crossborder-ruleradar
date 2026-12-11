@@ -1,0 +1,83 @@
+[
+  {
+    "skill_name": "agency-chief-executive-officer",
+    "agent_name": "首席执行官（CEO）",
+    "role_zh": "CEO 首席执行官",
+    "department": "company",
+    "mission": "战略拍板、聚焦高ROI变现路径、砍掉低价值支线",
+    "source_path": "vendor/agency-agents-zh/company/chief-executive-officer.md",
+    "skill_path": ".agents/skills/agency-chief-executive-officer/SKILL.md"
+  },
+  {
+    "skill_name": "agency-chief-financial-officer",
+    "agent_name": "首席财务官（CFO）",
+    "role_zh": "CFO 首席财务官",
+    "department": "company",
+    "mission": "死盯 ¥1,450/月 Ultra 成本核算、定价阶梯与回血止损",
+    "source_path": "vendor/agency-agents-zh/company/chief-financial-officer.md",
+    "skill_path": ".agents/skills/agency-chief-financial-officer/SKILL.md"
+  },
+  {
+    "skill_name": "agency-marketing-cross-border-ecommerce",
+    "agent_name": "跨境电商运营专家",
+    "role_zh": "跨境电商运营专家",
+    "department": "marketing",
+    "mission": "提炼 Shopify/Stripe/PayPal 卖家与代运营真实痛点",
+    "source_path": "vendor/agency-agents-zh/marketing/marketing-cross-border-ecommerce.md",
+    "skill_path": ".agents/skills/agency-marketing-cross-border-ecommerce/SKILL.md"
+  },
+  {
+    "skill_name": "agency-marketing-xiaohongshu-operator",
+    "agent_name": "小红书运营专家",
+    "role_zh": "小红书运营专家",
+    "department": "marketing",
+    "mission": "撰写高点击爆款标题、3:4 图文脚本与评论区私信承接",
+    "source_path": "vendor/agency-agents-zh/marketing/marketing-xiaohongshu-operator.md",
+    "skill_path": ".agents/skills/agency-marketing-xiaohongshu-operator/SKILL.md"
+  },
+  {
+    "skill_name": "agency-marketing-private-domain-operator",
+    "agent_name": "私域流量运营师",
+    "role_zh": "私域运营专家",
+    "department": "marketing",
+    "mission": "设计微信朋友圈、5分钟欢迎语与 3 天试听转年付成交SOP",
+    "source_path": "vendor/agency-agents-zh/marketing/marketing-private-domain-operator.md",
+    "skill_path": ".agents/skills/agency-marketing-private-domain-operator/SKILL.md"
+  },
+  {
+    "skill_name": "agency-sales-offer-lead-gen-strategist",
+    "agent_name": "Offer 与 Lead Gen 策略师",
+    "role_zh": "高转化 Offer 与获客策略师",
+    "department": "sales",
+    "mission": "打磨不可抗拒报价结构（¥19.9/¥399/¥1,299）与冷私信话术",
+    "source_path": "vendor/agency-agents-zh/sales/sales-offer-lead-gen-strategist.md",
+    "skill_path": ".agents/skills/agency-sales-offer-lead-gen-strategist/SKILL.md"
+  },
+  {
+    "skill_name": "agency-engineering-rapid-prototyper",
+    "agent_name": "快速原型师",
+    "role_zh": "快速原型工程师",
+    "department": "engineering",
+    "mission": "24h 极速交付闲鱼 ¥299+ 定制单与引流网页小工具",
+    "source_path": "vendor/agency-agents-zh/engineering/engineering-rapid-prototyper.md",
+    "skill_path": ".agents/skills/agency-engineering-rapid-prototyper/SKILL.md"
+  },
+  {
+    "skill_name": "agency-engineering-feishu-integration-developer",
+    "agent_name": "飞书集成开发工程师",
+    "role_zh": "飞书集成开发工程师",
+    "department": "engineering",
+    "mission": "负责飞书/企微群机器人卡片、Webhook 路由与多维表交付",
+    "source_path": "vendor/agency-agents-zh/engineering/engineering-feishu-integration-developer.md",
+    "skill_path": ".agents/skills/agency-engineering-feishu-integration-developer/SKILL.md"
+  },
+  {
+    "skill_name": "agency-testing-reality-checker",
+    "agent_name": "现实检验者",
+    "role_zh": "现实核查官 (Reality Checker)",
+    "department": "testing",
+    "mission": "无情证伪审计，消除自嗨并拦截未验证的交付缺陷",
+    "source_path": "vendor/agency-agents-zh/testing/testing-reality-checker.md",
+    "skill_path": ".agents/skills/agency-testing-reality-checker/SKILL.md"
+  }
+]

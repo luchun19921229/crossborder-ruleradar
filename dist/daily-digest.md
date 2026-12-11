@@ -159,17 +159,7 @@
   2. 纯调用云端托管 API 的卖家或小工具无需任何改动。
 - **官方出处**：https://blog.cloudflare.com/open-sourcing-infire/
 
-### 2. [Shopify] Shopify 新增 blog_reference 元字段类型支持关联博客
-- **原文标题**：New `blog_reference` and `list.blog_reference` metafield definition types（发布日期：2026-12-11）
-- **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
-- **关键时间/截止**：`API 2027-01 起生效（无破坏性）` | **标签**：SDK/接口更新 · 内容营销
-- **影响研判**：GraphQL Admin API 与 Storefront API 从 2027-01 起支持 blog_reference 与 list.blog_reference 两种元字段定义类型，允许商品或页面直接引用店铺 Online Store 内的博客 GID。现有元字段不受影响。
-- **三步验证清单**：
-  1. 内容营销型 DTC 独立站可利用新元字段在商品详情页自动挂载测评或教程博客。
-  2. 仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。
-- **官方出处**：https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference
-
-### 3. [Shopify] Shopify Functions 新增批量检索 Metaobjects 能力
+### 2. [Shopify] Shopify Functions 新增批量检索 Metaobjects 能力
 - **原文标题**：Search metaobjects in Shopify Functions（发布日期：2026-12-11）
 - **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
 - **关键时间/截止**：`API 2027-01 起生效（向后兼容）` | **标签**：API升级 · Shopify Functions
@@ -179,6 +169,16 @@
   2. 若启用新字段，确保 query 参数仅使用 handle 或 id 过滤条件，严禁传入 fields.{key}:{value}。
   3. 在开发店测试超限（first > 20）与非法过滤语法的异常兜底逻辑。
 - **官方出处**：https://shopify.dev/changelog/search-metaobjects-in-shopify-functions
+
+### 3. [Shopify] Shopify 新增 blog_reference 元字段类型支持关联博客
+- **原文标题**：New `blog_reference` and `list.blog_reference` metafield definition types（发布日期：2026-12-11）
+- **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
+- **关键时间/截止**：`API 2027-01 起生效（无破坏性）` | **标签**：SDK/接口更新 · 内容营销
+- **影响研判**：GraphQL Admin API 与 Storefront API 从 2027-01 起支持 blog_reference 与 list.blog_reference 两种元字段定义类型，允许商品或页面直接引用店铺 Online Store 内的博客 GID。现有元字段不受影响。
+- **三步验证清单**：
+  1. 内容营销型 DTC 独立站可利用新元字段在商品详情页自动挂载测评或教程博客。
+  2. 仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。
+- **官方出处**：https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference
 
 ### 4. [Cloudflare] Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）
 - **原文标题**：What we learned from scaling Git to 40 million repos in 3 months（发布日期：2026-12-10）

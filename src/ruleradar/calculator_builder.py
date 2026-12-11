@@ -340,7 +340,12 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
         <h3 id="qrModalTitle">微信扫码 / 添加顾问开通</h3>
         <button class="btn" onclick="closeQrModal()">关闭</button>
       </div>
-      <img src="{qr_image}" alt="收款二维码" onerror="this.style.display='none'" style="max-width:210px;border-radius:12px;margin:0 auto;display:block;" />
+      <div id="qrWrap" style="text-align:center;">
+        <img id="qrImg" src="{qr_image}" alt="收款二维码" onerror="this.style.display='none';document.getElementById('qrFallback').style.display='block';" style="max-width:210px;border-radius:12px;margin:0 auto;display:block;" />
+        <div id="qrFallback" style="display:none;background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
+          暂未上传收款二维码图片，请直接点击下方按钮复制微信号添加开通。
+        </div>
+      </div>
       <div class="meta-box">
         <div><strong>对接微信号：</strong><span id="wxIdText">{contact_wechat}</span></div>
         <div><strong>备注暗号：</strong>RuleRadar 计算器（免费领今日 9 大平台合规清单）</div>
@@ -451,9 +456,38 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
       document.getElementById('qrModal').classList.remove('open');
     }}
 
+    function copyTextWithFallback(text, successMsg) {{
+      if (navigator.clipboard && window.isSecureContext) {{
+        navigator.clipboard.writeText(text).then(
+          () => alert(successMsg),
+          () => fallbackExecCopy(text, successMsg)
+        );
+      }} else {{
+        fallbackExecCopy(text, successMsg);
+      }}
+    }}
+    function fallbackExecCopy(text, successMsg) {{
+      try {{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {{
+          alert(successMsg);
+          return;
+        }}
+      }} catch (e) {{}}
+      window.prompt('当前浏览器限制自动复制，请长按全选下方微信号：', text);
+    }}
+
     function copyWechat() {{
       const txt = document.getElementById('wxIdText').textContent;
-      navigator.clipboard?.writeText(txt).then(() => alert('已复制微信号：' + txt));
+      copyTextWithFallback(txt, '已复制微信号：' + txt);
     }}
 
     inputs.forEach(id => document.getElementById(id).addEventListener('input', calc));

@@ -495,10 +495,15 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
         <button class="btn" onclick="closeModal('subscribeModal')">关闭</button>
       </div>
       <p style="font-size:14px;color:var(--muted);">扫码付款或添加顾问微信发送您的 <strong>飞书 / 企微群机器人 Webhook</strong>（或定制需求），即刻开通服务：</p>
-      <img src="{qr_image}" alt="微信/支付宝收款码" onerror="this.style.display='none'" style="max-width:200px;border-radius:10px;margin:0 auto;display:block;" />
+      <div id="subQrWrap" style="text-align:center;">
+        <img src="{qr_image}" alt="微信/支付宝收款码" onerror="this.style.display='none';document.getElementById('subQrFallback').style.display='block';" style="max-width:200px;border-radius:10px;margin:0 auto;display:block;" />
+        <div id="subQrFallback" style="display:none;background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
+          暂未配置收款码图片，请点击下方按钮复制微信号直接添加开通。
+        </div>
+      </div>
       <div class="meta-box">
         <div><strong>对接微信：</strong><span id="wxContactId">{contact_wechat}</span></div>
-        <div><strong>备注暗号：</strong>RuleRadar 试听（送今日完整合规清单 PDF/MD）</div>
+        <div><strong>备注暗号：</strong>RuleRadar（免费领今日 9 大平台合规网页/Markdown清单）</div>
       </div>
       <button class="btn btn-primary" onclick="copyContactWechat()">一键复制微信号</button>
       <p style="font-size:12px;color:var(--muted);">{cta_note}</p>
@@ -621,9 +626,38 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
       document.getElementById(id).classList.remove('open');
     }}
 
+    function copyTextWithFallback(text, successMsg) {{
+      if (navigator.clipboard && window.isSecureContext) {{
+        navigator.clipboard.writeText(text).then(
+          () => alert(successMsg),
+          () => fallbackExecCopy(text, successMsg)
+        );
+      }} else {{
+        fallbackExecCopy(text, successMsg);
+      }}
+    }}
+    function fallbackExecCopy(text, successMsg) {{
+      try {{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {{
+          alert(successMsg);
+          return;
+        }}
+      }} catch (e) {{}}
+      window.prompt('当前浏览器限制自动复制，请长按全选下方微信号：', text);
+    }}
+
     function copyContactWechat() {{
       const txt = document.getElementById('wxContactId').textContent;
-      navigator.clipboard?.writeText(txt).then(() => alert('已复制微信号：' + txt));
+      copyTextWithFallback(txt, '已复制微信号：' + txt);
     }}
 
     document.querySelectorAll('#platformFilters .filter-btn').forEach(btn => {{
@@ -663,5 +697,5 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     out_html = dist_dir / "index.html"
     out_html.write_text(html_doc, encoding="utf-8")
     build_calculator_page(config=config, dist_dir=dist_dir)
-    build_promo_studio(items=items, config=config, dist_dir=dist_dir)
+    build_promo_studio(items=items, config=config, owner_dir=dist_dir.parent / "owner")
     return out_html

@@ -19,7 +19,7 @@
 
 ## 第二步：1 分钟上云，实现白天上班、电脑关机 0 介入自动跑活
 
-项目内已配好 `.github/workflows/daily_radar.yml`（每天北京时间 **17:30** 自动抓取 6 大官方源 → Gemini 结构化中文翻译 → 推送飞书/企微群 → 自动更新并部署 GitHub Pages 在线看板）。
+项目内已配好 `.github/workflows/daily_radar.yml`（每天北京时间 **17:30** 自动抓取 9 大官方源 → Gemini 结构化中文翻译 → 推送飞书/企微群 → 自动更新并部署 GitHub Pages 在线看板）。
 
 在项目目录执行：
 ```bash
