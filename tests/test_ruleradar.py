@@ -154,3 +154,85 @@ def test_notifiers_and_site_builder(tmp_path: Path) -> None:
     assert "WooCommerce 结账区块行为调整" in html_text
     assert (tmp_path / "dist" / "daily-digest.md").exists()
     assert (tmp_path / "dist" / "feed.json").exists()
+    assert (tmp_path / "dist" / "calculator.html").exists()
+    assert (tmp_path / "dist" / "promo-cards.html").exists()
+
+
+def test_sources_count_and_client_registry(tmp_path: Path) -> None:
+    from ruleradar.clients import ClientRegistry
+    from ruleradar.sources import DEFAULT_SOURCES
+
+    assert len(DEFAULT_SOURCES) == 9
+
+    registry = ClientRegistry(tmp_path / "clients.json")
+    registry.add_client(
+        name="Seller A",
+        plan="trial_19_9",
+        amount_paid_cny=19.9,
+        days=30,
+        channel="wecom",
+        webhook_url="https://example.com/wecom",
+        platforms=["Shopify"],
+        min_severity="warning",
+        today_iso="2026-12-12",
+    )
+    registry.add_client(
+        name="Agency B",
+        plan="agency_1299",
+        amount_paid_cny=1299.0,
+        days=365,
+        channel="feishu",
+        webhook_url="https://example.com/feishu",
+        platforms=[],
+        min_severity="info",
+        today_iso="2026-12-12",
+    )
+    summary = registry.revenue_summary(today_iso="2026-12-12")
+    assert summary["total_paid_cny"] == 1318.9
+    assert summary["remaining_to_break_even_cny"] == 131.1
+    assert summary["active_count"] == 2
+
+    active = registry.active_webhook_clients(today_iso="2026-12-12")
+    assert len(active) == 2
+
+    shopify_crit = AnalyzedItem(
+        item_id="s1",
+        source_id="shopify_dev",
+        platform="Shopify",
+        title="Breaking",
+        link="https://shopify.dev/1",
+        published_at="2026-12-12",
+        summary_raw="Test",
+        analysis=RuleImpactCard(
+            severity="critical",
+            title_zh="高危",
+            affected_roles=["Shopify独立站卖家"],
+            deadline="2026-12-31",
+            impact_summary_zh="测试",
+            verification_steps_zh=["测试1"],
+            tags=["API变更/废弃"],
+        ),
+        analyzer_mode="curated",
+    )
+    paypal_info = AnalyzedItem(
+        item_id="p1",
+        source_id="paypal_status",
+        platform="PayPal",
+        title="Info",
+        link="https://paypal-status.com/1",
+        published_at="2026-12-12",
+        summary_raw="Test",
+        analysis=RuleImpactCard(
+            severity="info",
+            title_zh="常规",
+            affected_roles=["跨境收单与财务"],
+            deadline="已恢复",
+            impact_summary_zh="测试",
+            verification_steps_zh=["测试1"],
+            tags=["结账与支付"],
+        ),
+        analyzer_mode="curated",
+    )
+    seller_a = next(c for c in active if c.name == "Seller A")
+    scoped = registry.filter_items_for_client([shopify_crit, paypal_info], seller_a)
+    assert [i.item_id for i in scoped] == ["s1"]

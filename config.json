@@ -1,13 +1,23 @@
 {
   "brand_name": "RuleRadar 出海合规哨兵",
-  "tagline": "每日自动盯紧 Shopify / Stripe / Amazon SP-API / WooCommerce 官方变更，17:30 准时推送「受影响角色 · 截止日期 · 三步验证清单」到您的飞书/企微群",
+  "tagline": "每日自动盯紧 Shopify / Stripe / PayPal / WooCommerce / Amazon SP-API / Cloudflare 官方变更，17:30 准时推送「受影响角色 · 截止日期 · 三步验证清单」到您的飞书/企微群",
+  "pricing_trial": {
+    "name": "30天破冰体验卡",
+    "price": "¥19.9/首月",
+    "badge": "最快破冰 · 当天开通",
+    "features": [
+      "9 大跨境官方一手源 30 天群内每日 17:30 自动预警",
+      "含高危安全补丁与支付风控红线即时提醒",
+      "无需店铺任何账密，只发群机器人 Webhook 即可开通"
+    ]
+  },
   "pricing_individual": {
     "name": "独立站卖家专业版",
     "price": "¥399/年",
     "badge": "适合 DTC 独立站团队",
     "features": [
       "每日 17:30 邮箱 / 企微精华日报准时送达",
-      "6 大核心跨境官方源 24h 自动去重巡检",
+      "9 大核心跨境官方源 24h 自动去重巡检",
       "全量历史规则变更检索看板 + 一键跳转官方原文",
       "红/黄/蓝三色风险分级，3 分钟完成当日排查"
     ]
@@ -23,6 +33,17 @@
       "含 Shopify API 废弃 & Checkout 升级专项提前预警"
     ]
   },
+  "pricing_custom": {
+    "name": "跨境自动化脚本 / 工具极速定制",
+    "price": "¥299 起",
+    "badge": "24-48h 交付",
+    "features": [
+      "竞品独立站上新与价格变动自动监控 + 群告警",
+      "独立站多平台财务对账、毛利核算网页工具定制",
+      "先看演示录屏确认可用再收货，交付完整源码"
+    ]
+  },
+  "payment_qr_image": "./qr-pay.png",
   "contact_wechat": "请替换为您的微信号（如：RuleRadar_VIP）",
   "cta_note": "支持先免费试听 3 天贵司群推送，确认每天都能抓到真更新再付费。"
 }

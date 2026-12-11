@@ -20,6 +20,7 @@ _CRITICAL_KEYWORDS = (
     "security",
     "advisory",
     "vulnerability",
+    "cve-",
     "dispute",
     "pci",
     "shutdown",
@@ -29,6 +30,9 @@ _WARNING_KEYWORDS = (
     "requir",
     "migrat",
     "checkout",
+    "outage",
+    "incident",
+    "mitigated",
     "tax",
     "vat",
     "tariff",
@@ -53,8 +57,11 @@ _DATE_PATTERNS = (
 _ROLE_MAP: dict[str, list[str]] = {
     "Shopify": ["Shopify独立站卖家", "Shopify建站/插件服务商"],
     "Stripe": ["跨境收单与财务", "独立站技术开发"],
+    "PayPal": ["跨境收单与财务", "独立站卖家与风控"],
     "WooCommerce": ["WooCommerce独立站卖家", "WordPress技术运维"],
+    "WordPress": ["WooCommerce独立站卖家", "WordPress技术运维"],
     "Amazon SP-API": ["Amazon ERP/工具服务商", "Amazon运营与IT团队"],
+    "Cloudflare": ["独立站技术开发", "跨境站点安全与运维"],
 }
 
 

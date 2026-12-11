@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 
 from ruleradar.analyzer import analyze_item
+from ruleradar.clients import ClientRegistry
 from ruleradar.fetcher import fetch_all_sources
 from ruleradar.models import AnalyzedItem
 from ruleradar.notifier import dispatch_webhooks
@@ -20,8 +22,6 @@ def _load_dotenv(env_path: Path) -> None:
     """Minimal .env loader without extra dependencies."""
     if not env_path.exists():
         return
-    import os
-
     for raw_line in env_path.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
@@ -37,6 +37,19 @@ def _load_config(config_path: Path) -> dict:
     if config_path.exists():
         return json.loads(config_path.read_text(encoding="utf-8"))
     return {}
+
+
+def _print_revenue_ledger(registry: ClientRegistry) -> None:
+    summary = registry.revenue_summary()
+    print("=== Google AI Ultra (¥1,450/月) 现金回血账本 ===")
+    print(f"累计真实收款 : ¥{summary['total_paid_cny']:.2f} ({summary['total_orders']} 单)")
+    print(f"当前回血进度 : {summary['recovery_pct']}%")
+    print(f"距离回本缺口 : ¥{summary['remaining_to_break_even_cny']:.2f}")
+    print(f"有效活跃客户 : {summary['active_count']} 家")
+    if summary["expiring_within_3d"]:
+        print(f"3日内到期提醒: {', '.join(summary['expiring_within_3d'])}")
+    if summary["remaining_to_break_even_cny"] == 0:
+        print("🎉 已实现本月 Ultra 成本 100% 现金回本！之后每一笔都是纯利润！")
 
 
 def cmd_sync(args: argparse.Namespace, root: Path) -> int:
@@ -68,8 +81,10 @@ def cmd_sync(args: argparse.Namespace, root: Path) -> int:
     print(f"Built static site: {out_html}")
 
     if args.notify:
-        results = dispatch_webhooks(all_items)
-        print(f"Webhook dispatch results: {results}")
+        registry = ClientRegistry(root / "data" / "clients.json")
+        active_clients = registry.active_webhook_clients()
+        results = dispatch_webhooks(all_items, clients=active_clients)
+        print(f"Webhook dispatch results ({len(active_clients)} paid clients): {results}")
     return 0
 
 
@@ -83,7 +98,58 @@ def cmd_build_site(args: argparse.Namespace, root: Path) -> int:
         storage.upsert_items(items)
     config = _load_config(root / "config.json")
     out_html = build_static_site(items, config=config, dist_dir=root / "dist")
-    print(f"Rebuilt site with {len(items)} items -> {out_html}")
+    print(f"Rebuilt site, calculator & promo studio with {len(items)} items -> {out_html}")
+    return 0
+
+
+def cmd_add_client(args: argparse.Namespace, root: Path) -> int:
+    registry = ClientRegistry(root / "data" / "clients.json")
+    platforms = [p.strip() for p in args.platforms.split(",") if p.strip()] if args.platforms else []
+    record = registry.add_client(
+        name=args.name,
+        plan=args.plan,
+        amount_paid_cny=args.paid,
+        days=args.days,
+        channel=args.channel,
+        webhook_url=args.webhook,
+        platforms=platforms,
+        min_severity=args.min_severity,
+    )
+    print(f"✅ 已入账客户: {record.name} | 套餐: {record.plan} | 实收: ¥{record.amount_paid_cny:.2f} | 到期: {record.expires_at}")
+    _print_revenue_ledger(registry)
+    return 0
+
+
+def cmd_revenue(args: argparse.Namespace, root: Path) -> int:
+    registry = ClientRegistry(root / "data" / "clients.json")
+    _print_revenue_ledger(registry)
+    return 0
+
+
+def cmd_check_ultra(args: argparse.Namespace, root: Path) -> int:
+    _load_dotenv(root / ".env")
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("⚠️  当前未检测到 GEMINI_API_KEY（请确保从 Ultra 自带的 $100/月开发者赠金项目生成，0 现金扣费）：")
+        print("  1. 登录 https://developers.google.com/program 确认 Google Developer Program Premium 已激活并领取 $100 GCP/GenAI 抵扣金。")
+        print("  2. 登录 https://aistudio.google.com/apikey 选择绑定了上述赠金结算账号的 Project 创建 API Key。")
+        print("  3. 复制 .env.example 为 .env 并填入 GEMINI_API_KEY=你的Key，再重新运行 `uv run ruleradar check-ultra` 验证。")
+        return 0
+
+    try:
+        from google import genai
+
+        model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+        client = genai.Client(api_key=api_key)
+        interaction = client.interactions.create(
+            model=model,
+            input="Reply OK",
+            store=False,
+        )
+        print(f"✅ Ultra Developer API 连通成功！模型: {model} | 响应: {(interaction.output_text or '').strip()}")
+    except Exception as exc:
+        print(f"❌ GEMINI_API_KEY 检测失败: {exc}")
+        return 1
     return 0
 
 
@@ -98,7 +164,20 @@ def main(argv: list[str] | None = None) -> int:
     p_sync.add_argument("--force", action="store_true", help="Re-analyze existing items")
     p_sync.add_argument("--notify", action="store_true", help="Send configured Feishu/WeCom webhooks")
 
-    sub.add_parser("build-site", help="Rebuild dist/index.html, feed.json, and daily-digest.md from snapshot")
+    sub.add_parser("build-site", help="Rebuild dist/index.html, calculator.html, promo-cards.html, feed.json, and daily-digest.md")
+
+    p_add = sub.add_parser("add-client", help="Register a paying customer and update break-even ledger")
+    p_add.add_argument("--name", required=True, help="Customer or store name")
+    p_add.add_argument("--plan", required=True, choices=["trial_19_9", "pro_399", "agency_1299", "custom_gig"])
+    p_add.add_argument("--paid", required=True, type=float, help="Amount received in CNY")
+    p_add.add_argument("--days", type=int, default=30, help="Subscription duration in days")
+    p_add.add_argument("--channel", default="wecom", choices=["feishu", "wecom", "custom", "none"])
+    p_add.add_argument("--webhook", default="", help="Customer Feishu/WeCom webhook URL")
+    p_add.add_argument("--platforms", default="", help="Comma-separated platforms, e.g. Shopify,Stripe")
+    p_add.add_argument("--min-severity", default="warning", choices=["critical", "warning", "info"])
+
+    sub.add_parser("revenue", help="Show Google AI Ultra break-even cash ledger")
+    sub.add_parser("check-ultra", help="Verify $100/mo Developer Credit Gemini API connectivity")
 
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -106,6 +185,12 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_sync(args, root)
     if args.command == "build-site":
         return cmd_build_site(args, root)
+    if args.command == "add-client":
+        return cmd_add_client(args, root)
+    if args.command == "revenue":
+        return cmd_revenue(args, root)
+    if args.command == "check-ultra":
+        return cmd_check_ultra(args, root)
     return 1
 
 

@@ -5,23 +5,34 @@ from __future__ import annotations
 import logging
 import os
 
+from typing import TYPE_CHECKING
+
 import httpx
 
 from ruleradar.models import AnalyzedItem
+from ruleradar.sources import DEFAULT_SOURCES
+
+if TYPE_CHECKING:
+    from ruleradar.clients import ClientSubscription
 
 logger = logging.getLogger(__name__)
 
 
-def render_daily_digest_markdown(items: list[AnalyzedItem], generated_date: str) -> str:
+def render_daily_digest_markdown(
+    items: list[AnalyzedItem],
+    generated_date: str,
+    source_count: int | None = None,
+) -> str:
     """Render a clean executive Chinese compliance briefing ready for paid B2B clients."""
     critical = [i for i in items if i.analysis.severity == "critical"]
     warning = [i for i in items if i.analysis.severity == "warning"]
     info = [i for i in items if i.analysis.severity == "info"]
+    total_sources = source_count if source_count is not None else len(DEFAULT_SOURCES)
 
     lines: list[str] = [
         f"# RuleRadar 出海合规哨兵 · 每日平台规则变更影响清单 ({generated_date})",
         "",
-        f"> 本期共监控 **6** 个海外官方一手更新源，收录 **{len(items)}** 条最新变更："
+        f"> 本期共监控 **{total_sources}** 个海外官方一手更新源，收录 **{len(items)}** 条最新变更："
         f"🔴 紧急必改 **{len(critical)}** 条 · 🟡 重点关注 **{len(warning)}** 条 · 🔵 常规动态 **{len(info)}** 条",
         "",
     ]
@@ -141,8 +152,27 @@ def build_wecom_payload(items: list[AnalyzedItem]) -> dict:
     return {"msgtype": "markdown", "markdown": {"content": "\n".join(lines)[:3800]}}
 
 
-def dispatch_webhooks(items: list[AnalyzedItem], portal_url: str = "") -> dict[str, bool]:
-    """Send notifications to any configured webhook URLs in environment variables."""
+def _payload_for_channel(
+    channel: str, items: list[AnalyzedItem], portal_url: str = ""
+) -> dict:
+    if channel == "feishu":
+        return build_feishu_payload(items, portal_url=portal_url)
+    if channel == "wecom":
+        return build_wecom_payload(items)
+    return {
+        "count": len(items),
+        "items": [i.model_dump(mode="json") for i in items[:10]],
+    }
+
+
+def dispatch_webhooks(
+    items: list[AnalyzedItem],
+    portal_url: str = "",
+    clients: list[ClientSubscription] | None = None,
+) -> dict[str, bool]:
+    """Send notifications to global env webhooks and active multi-tenant paid clients."""
+    from ruleradar.clients import ClientRegistry
+
     results: dict[str, bool] = {}
     targets: list[tuple[str, str, dict]] = []
 
@@ -156,24 +186,29 @@ def dispatch_webhooks(items: list[AnalyzedItem], portal_url: str = "") -> dict[s
 
     custom_url = os.getenv("CUSTOM_WEBHOOK_URL", "").strip()
     if custom_url:
+        targets.append(("custom", custom_url, _payload_for_channel("custom", items, portal_url)))
+
+    for client in clients or []:
+        if not client.active or client.channel == "none" or not client.webhook_url.strip():
+            continue
+        scoped_items = ClientRegistry.filter_items_for_client(items, client)
+        if not scoped_items:
+            continue
         targets.append(
             (
-                "custom",
-                custom_url,
-                {
-                    "count": len(items),
-                    "items": [i.model_dump(mode="json") for i in items[:10]],
-                },
+                f"client:{client.client_id}",
+                client.webhook_url.strip(),
+                _payload_for_channel(client.channel, scoped_items, portal_url),
             )
         )
 
     if not targets:
         return results
 
-    with httpx.Client(timeout=10.0) as client:
+    with httpx.Client(timeout=10.0) as client_http:
         for name, url, payload in targets:
             try:
-                resp = client.post(url, json=payload)
+                resp = client_http.post(url, json=payload)
                 resp.raise_for_status()
                 results[name] = True
             except Exception as exc:

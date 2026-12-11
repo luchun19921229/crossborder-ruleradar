@@ -1,0 +1,26 @@
+[
+  {
+    "client_id": "demo_seller_01",
+    "name": "示例-深圳某家居独立站",
+    "plan": "trial_19_9",
+    "channel": "wecom",
+    "webhook_url": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=REPLACE_ME",
+    "platforms": ["Shopify", "Stripe", "PayPal"],
+    "min_severity": "warning",
+    "amount_paid_cny": 19.9,
+    "expires_at": "2027-01-12",
+    "active": true
+  },
+  {
+    "client_id": "demo_agency_01",
+    "name": "示例-某Shopify建站代运营",
+    "plan": "agency_1299",
+    "channel": "feishu",
+    "webhook_url": "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_ME",
+    "platforms": [],
+    "min_severity": "info",
+    "amount_paid_cny": 1299.0,
+    "expires_at": "2027-12-12",
+    "active": true
+  }
+]

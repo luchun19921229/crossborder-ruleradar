@@ -7,8 +7,11 @@ import html
 import json
 from pathlib import Path
 
+from ruleradar.calculator_builder import build_calculator_page
 from ruleradar.models import AnalyzedItem
 from ruleradar.notifier import render_daily_digest_markdown
+from ruleradar.promo_builder import build_promo_studio
+from ruleradar.sources import DEFAULT_SOURCES
 
 
 def _escape_json_for_script(data: object) -> str:
@@ -45,10 +48,14 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
             )
         )
     )
+    p_trial = config.get("pricing_trial", {})
     p_ind = config.get("pricing_individual", {})
     p_agc = config.get("pricing_agency", {})
+    p_custom = config.get("pricing_custom", {})
+    qr_image = html.escape(str(config.get("payment_qr_image", "./qr-pay.png")))
     contact_wechat = html.escape(str(config.get("contact_wechat", "RuleRadar_VIP")))
     cta_note = html.escape(str(config.get("cta_note", "支持先试听 3 天群推送，满意再付费。")))
+    source_count = len(DEFAULT_SOURCES)
 
     def _render_features(features: list[str]) -> str:
         return "".join(f"<li>{html.escape(str(f))}</li>" for f in features)
@@ -93,6 +100,33 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     a {{ color: #8ab4ff; text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
     .container {{ max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }}
+    .topbar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }}
+    .nav-links {{ display: flex; gap: 10px; flex-wrap: wrap; }}
+    .nav-link {{
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }}
+    .nav-link.active, .nav-link:hover {{
+      background: var(--primary-glow);
+      color: #fff;
+      border-color: rgba(91,140,255,0.4);
+      text-decoration: none;
+    }}
     .hero {{
       background: linear-gradient(135deg, rgba(91,140,255,0.16), rgba(77,212,172,0.08));
       border: 1px solid var(--border);
@@ -341,6 +375,14 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
 </head>
 <body>
   <div class="container">
+    <nav class="topbar">
+      <strong>{brand_name}</strong>
+      <div class="nav-links">
+        <a class="nav-link active" href="./index.html">📡 合规预警看板</a>
+        <a class="nav-link" href="./calculator.html">🧮 独立站毛利&拒付生死线计算器</a>
+      </div>
+    </nav>
+
     <header class="hero">
       <div>
         <span class="hero-badge">100% 官方一手信源 · 每日云端自动巡检</span>
@@ -357,7 +399,7 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     <section class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">监控官方信源</div>
-        <div class="stat-value">6 个</div>
+        <div class="stat-value">{source_count} 个</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">已收录合规动态</div>
@@ -401,22 +443,36 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
     <main class="cards-grid" id="cardsGrid"></main>
 
     <section class="pricing-section" id="pricing">
-      <h2>订阅企业飞书 / 企业微信自动告警</h2>
+      <h2>订阅企业飞书 / 企业微信自动告警与定制服务</h2>
       <p class="pricing-sub">只采信官方 Changelog / Release 公开一手资料，不碰贵司任何店铺与客户私有数据。{cta_note}</p>
-      <div class="pricing-grid">
+      <div class="pricing-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div class="plan-card">
+          <span class="hero-badge" style="width: fit-content;">{html.escape(str(p_trial.get("badge", "最快破冰 · 当天开通")))}</span>
+          <h3>{html.escape(str(p_trial.get("name", "30天破冰体验卡")))}</h3>
+          <div class="plan-price">{html.escape(str(p_trial.get("price", "¥19.9/首月")))}</div>
+          <ul>{_render_features(list(p_trial.get("features", ["9 大官方源 30 天群内每日 17:30 推送", "无需店铺账密，发 Webhook 即开通"])))}</ul>
+          <button class="btn" onclick="openSubscribeModal('30天破冰体验卡 (¥19.9)')">¥19.9 立即试跑 30 天</button>
+        </div>
         <div class="plan-card">
           <span class="hero-badge" style="width: fit-content;">{html.escape(str(p_ind.get("badge", "DTC 卖家首选")))}</span>
           <h3>{html.escape(str(p_ind.get("name", "独立站卖家专业版")))}</h3>
           <div class="plan-price">{html.escape(str(p_ind.get("price", "¥399/年")))}</div>
           <ul>{_render_features(list(p_ind.get("features", [])))}</ul>
-          <button class="btn" onclick="openSubscribeModal('独立站卖家专业版')">申请 3 天免费试听</button>
+          <button class="btn" onclick="openSubscribeModal('独立站卖家专业版 (¥399/年)')">申请 3 天免费试听</button>
         </div>
         <div class="plan-card featured">
           <span class="hero-badge" style="width: fit-content;">{html.escape(str(p_agc.get("badge", "团队 / 服务商首选")))}</span>
           <h3>{html.escape(str(p_agc.get("name", "建站代运营 / ERP 服务商白标版")))}</h3>
           <div class="plan-price">{html.escape(str(p_agc.get("price", "¥1,299/年")))}</div>
           <ul>{_render_features(list(p_agc.get("features", [])))}</ul>
-          <button class="btn btn-primary" onclick="openSubscribeModal('建站代运营白标版')">接入企业飞书/企微群</button>
+          <button class="btn btn-primary" onclick="openSubscribeModal('建站代运营白标版 (¥1,299/年)')">接入企业飞书/企微群</button>
+        </div>
+        <div class="plan-card">
+          <span class="hero-badge" style="width: fit-content;">{html.escape(str(p_custom.get("badge", "24-48h 交付")))}</span>
+          <h3>{html.escape(str(p_custom.get("name", "跨境自动化脚本 / 工具极速定制")))}</h3>
+          <div class="plan-price">{html.escape(str(p_custom.get("price", "¥299 起")))}</div>
+          <ul>{_render_features(list(p_custom.get("features", ["竞品监控与飞书群机器人", "对账/毛利计算器工具 24h 交付"])))}</ul>
+          <button class="btn" onclick="openSubscribeModal('跨境自动化脚本定制 (¥299起)')">发需求评估报价</button>
         </div>
       </div>
     </section>
@@ -438,11 +494,13 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
         <h3 id="subModalTitle">开通 RuleRadar 每日群推送</h3>
         <button class="btn" onclick="closeModal('subscribeModal')">关闭</button>
       </div>
-      <p style="font-size:14px;color:var(--muted);">添加顾问微信并发送您的 <strong>飞书 / 企微群机器人 Webhook</strong>（或邮箱），即刻开启 3 天免费试推：</p>
+      <p style="font-size:14px;color:var(--muted);">扫码付款或添加顾问微信发送您的 <strong>飞书 / 企微群机器人 Webhook</strong>（或定制需求），即刻开通服务：</p>
+      <img src="{qr_image}" alt="微信/支付宝收款码" onerror="this.style.display='none'" style="max-width:200px;border-radius:10px;margin:0 auto;display:block;" />
       <div class="meta-box">
-        <div><strong>对接微信：</strong>{contact_wechat}</div>
+        <div><strong>对接微信：</strong><span id="wxContactId">{contact_wechat}</span></div>
         <div><strong>备注暗号：</strong>RuleRadar 试听（送今日完整合规清单 PDF/MD）</div>
       </div>
+      <button class="btn btn-primary" onclick="copyContactWechat()">一键复制微信号</button>
       <p style="font-size:12px;color:var(--muted);">{cta_note}</p>
     </div>
   </div>
@@ -563,6 +621,11 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
       document.getElementById(id).classList.remove('open');
     }}
 
+    function copyContactWechat() {{
+      const txt = document.getElementById('wxContactId').textContent;
+      navigator.clipboard?.writeText(txt).then(() => alert('已复制微信号：' + txt));
+    }}
+
     document.querySelectorAll('#platformFilters .filter-btn').forEach(btn => {{
       btn.addEventListener('click', () => {{
         document.querySelectorAll('#platformFilters .filter-btn').forEach(b => b.classList.remove('active'));
@@ -599,4 +662,6 @@ def build_static_site(items: list[AnalyzedItem], config: dict, dist_dir: Path) -
 """
     out_html = dist_dir / "index.html"
     out_html.write_text(html_doc, encoding="utf-8")
+    build_calculator_page(config=config, dist_dir=dist_dir)
+    build_promo_studio(items=items, config=config, dist_dir=dist_dir)
     return out_html

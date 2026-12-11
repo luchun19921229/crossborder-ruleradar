@@ -31,6 +31,7 @@ jobs:
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
           CUSTOM_WEBHOOK_URL: ${{ secrets.CUSTOM_WEBHOOK_URL }}
+          CLIENTS_JSON: ${{ secrets.CLIENTS_JSON }}
         run: uv run ruleradar sync --limit-per-source 5 --notify
 
       - name: Commit updated snapshot and dist artifacts

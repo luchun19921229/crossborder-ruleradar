@@ -1,5 +1,61 @@
 [
   {
+    "item_id": "ed60f4700f723da4",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography",
+    "link": "https://blog.cloudflare.com/pq-your-domain/",
+    "published_at": "2026-12-11",
+    "summary_raw": "Newly disclosed cryptographic weaknesses are driving an urgent migration to post-quantum cryptography, and browsers will start rejecting P-256 CA keys starting in March 2027. Here is how Cloudflare is protecting your domains today and steps you can take for better security.",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Cloudflare 预警：浏览器 2027 年 3 月起拒签 P-256 CA 密钥",
+      "affected_roles": [
+        "独立站技术开发",
+        "跨境站点安全与运维"
+      ],
+      "deadline": "2027-03 前完成密钥/证书迁移",
+      "impact_summary_zh": "因最新披露的加密漏洞，主流浏览器将于 2027 年 3 月起拒绝信任 P-256 CA 密钥，独立站与 SaaS 域名需尽快迁移至后量子加密（PQC）兼容链路。Cloudflare 正在推进全网域名证书与密钥交换自动升级，但自建源站或自定义证书客户需主动核查。",
+      "verification_steps_zh": [
+        "登录 Cloudflare 控制台核对独立站域名的 SSL/TLS 证书类型与边缘证书自动续期状态。",
+        "排查源站服务器（Origin Server）与定制反向代理是否启用了即将受限的旧版椭圆曲线配置。",
+        "关注浏览器 Canary/Beta 兼容提示，提前在测试域名验证后量子 TLS 握手。"
+      ],
+      "tags": [
+        "安全与权限",
+        "证书合规"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "85791157040135ff",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Open-sourcing Infire: Lessons from building an inference engine in Rust",
+    "link": "https://blog.cloudflare.com/open-sourcing-infire/",
+    "published_at": "2026-12-11",
+    "summary_raw": "We built Infire in Rust with disaggregated prefill over RDMA to push GPU efficiency, achieving up to 44% faster prefill than SGLang on Kimi K2.7 Code. Now, we’re open-sourcing it as a reference implementation and sharing what we learned.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Cloudflare 开源 Rust 高效推理引擎 Infire（附性能基准）",
+      "affected_roles": [
+        "独立站技术开发"
+      ],
+      "deadline": "开源生态动态",
+      "impact_summary_zh": "Cloudflare 开源基于 Rust 与 RDMA 分离预填充架构的推理引擎 Infire，在 Kimi K2.7 Code 等模型实测中预填充速度较 SGLang 提升最高 44%。适合自建私有化推理服务的跨境 SaaS 团队参考。",
+      "verification_steps_zh": [
+        "若团队自建开源大模型推理节点，可评估 Infire 的 prefill 分离架构参考实现。",
+        "纯调用云端托管 API 的卖家或小工具无需任何改动。"
+      ],
+      "tags": [
+        "AI基础设施",
+        "开发工具"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
     "item_id": "d02a7a95437c9362",
     "source_id": "shopify_dev",
     "platform": "Shopify",
@@ -24,6 +80,34 @@
       "tags": [
         "API升级",
         "Shopify Functions"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "725c55e1d9e61fad",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "New `blog_reference` and `list.blog_reference` metafield definition types",
+    "link": "https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01, metafields can reference blogs in the shop's online store. The GraphQL Admin API and the Storefront API support two new metafield definition types, blog_reference and list.blog_reference . No action is required. What changed blog_reference stores one blog, and list.blog_reference stores a list of blogs. A value is the GID of a blog in the same shop, such as gid://shopify/Blog/123 . Only Shopify blogs are supported: the blogs that a merchant manages in Online Store > Blog posts . You can't reference a blog on another platform, such as a WordPress GUID. To link to an external blog, use a url metafield. Blog is now a member of the MetafieldReference union, so a metafield's reference and references fields return the blog. In Liquid, the metafield's value is a blog object, or a list of blogs. Example use cases Product guides: link a product to the blog that holds its care guides or how-to articles, and show the latest articles on the product page. Collection stories: link a collection to one or more blogs, for example a \"Lookbook\" blog for a seasonal collection. What to do Create a definition with type: \"blog_reference\" or type: \"list.blog_reference\" , set...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 新增 blog_reference 元字段类型支持关联博客",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "API 2027-01 起生效（无破坏性）",
+      "impact_summary_zh": "GraphQL Admin API 与 Storefront API 从 2027-01 起支持 blog_reference 与 list.blog_reference 两种元字段定义类型，允许商品或页面直接引用店铺 Online Store 内的博客 GID。现有元字段不受影响。",
+      "verification_steps_zh": [
+        "内容营销型 DTC 独立站可利用新元字段在商品详情页自动挂载测评或教程博客。",
+        "仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。"
+      ],
+      "tags": [
+        "SDK/接口更新",
+        "内容营销"
       ]
     },
     "analyzer_mode": "curated"
@@ -112,6 +196,33 @@
       "tags": [
         "安全与权限",
         "SDK/接口更新"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "f73b452d7783b1f9",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "What we learned from scaling Git to 40 million repos in 3 months",
+    "link": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/",
+    "published_at": "2026-12-10",
+    "summary_raw": "Cloudflare Artifacts is now Generally Available (GA) and on the free tier. Here's what we learned from scaling it to more than 40 million repos.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）",
+      "affected_roles": [
+        "独立站技术开发",
+        "跨境站点安全与运维"
+      ],
+      "deadline": "已正式开放 (GA)",
+      "impact_summary_zh": "Cloudflare 旗下 Git 与制品托管服务 Artifacts 正式进入全面可用（GA）阶段并提供免费层级，为运行在 Cloudflare Workers 生态上的独立站微服务与自动化流水线提供低延迟存储支持。",
+      "verification_steps_zh": [
+        "重度使用 Cloudflare Workers/Pages 部署独立站边缘工具的团队可评估其免费托管额度。"
+      ],
+      "tags": [
+        "开发工具",
+        "基础设施"
       ]
     },
     "analyzer_mode": "curated"
@@ -315,6 +426,35 @@
       "tags": [
         "店铺自动化",
         "隐私合规"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "e39f65ed4f0bfbf2",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "WordPress 7.2 “Vince”",
+    "link": "https://wordpress.org/news/2026/12/vince/",
+    "published_at": "2026-12-08",
+    "summary_raw": "WordPress releases are named after jazz musicians who left a lasting mark on music. WordPress 7.2, code-named “Vince,” honors Vince Guaraldi, the gifted San Francisco pianist and composer whose warm, joyful music is still loved around the world. Guaraldi spent the 1950s playing in San Francisco’s jazz clubs. In 1962 his tune “Cast Your Fate […]",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "WordPress 7.2 正式版发布，WooCommerce 站点注意兼容测试",
+      "affected_roles": [
+        "WooCommerce独立站卖家",
+        "WordPress技术运维"
+      ],
+      "deadline": "大版本升级前先沙盒验证",
+      "impact_summary_zh": "WordPress 7.2（代号 “Vince”）正式发布。对于依靠 WordPress + WooCommerce 跑跨境独立站的卖家而言，每次主版本升级都可能影响老旧支付、运费及多币种插件的兼容性，切忌在黑五/旺季前直接生产环境一键升级。",
+      "verification_steps_zh": [
+        "升级前务必对线上数据库与 wp-content 目录完成整站备份。",
+        "先在本地 WordPress Studio 或 Staging 站点将核心升级至 7.2，检查主题与结账插件兼容性。",
+        "优先确保此前发布的 WooCommerce 11.3.2 安全补丁已应用。"
+      ],
+      "tags": [
+        "核心版本发布",
+        "CMS兼容"
       ]
     },
     "analyzer_mode": "curated"
@@ -561,6 +701,141 @@
       "tags": [
         "开发工具",
         "运维效率"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "014980bff4a6e6a2",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "WordPress 7.2 Release Candidate 4",
+    "link": "https://wordpress.org/news/2026/12/wordpress-7-2-release-candidate-4/",
+    "published_at": "2026-12-01",
+    "summary_raw": "This version of the WordPress software is still under development. Please do not install, run, or test this version of WordPress on production or mission-critical websites. Instead, it’s recommended to evaluate RC4 on a test server and site. WordPress testing methods Plugin Install and activate the WordPress Beta Tester plugin on a WordPress install. (Select […]",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WordPress 7.2 RC4 候选版归档（严禁用于生产站）",
+      "affected_roles": [
+        "WordPress技术运维"
+      ],
+      "deadline": "仅限测试环境",
+      "impact_summary_zh": "该记录为 WordPress 7.2 正式版发布前的 RC4 候选测试版本公告，官方明确提示严禁安装到正式交易站点，仅用于开发者提前排查插件回归问题。",
+      "verification_steps_zh": [
+        "核查测试环境是否误留 Beta Tester 插件开启状态，正式站必须锁定稳定发布通道。"
+      ],
+      "tags": [
+        "测试版本"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "b509d78f8d5b0e5b",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "WordPress 7.2 Release Candidate 3",
+    "link": "https://wordpress.org/news/2026/11/wordpress-7-2-release-candidate-3/",
+    "published_at": "2026-11-24",
+    "summary_raw": "Release Candidate 3 (“RC3”) for WordPress 7.2 is ready for download and testing! This version of the WordPress software is still under development. Please do not install, run, or test this version of WordPress on production or mission-critical websites. Instead, it’s recommended to evaluate RC3 on a test server and site. Wait, what happened to […]",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WordPress 7.2 RC3 候选版归档（仅限沙盒评估）",
+      "affected_roles": [
+        "WordPress技术运维"
+      ],
+      "deadline": "仅限测试环境",
+      "impact_summary_zh": "该记录为 WordPress 7.2 正式版前期的 RC3 测试公告，仅作版本演进留档，生产环境请以 WordPress 7.2 正式稳定版为准。",
+      "verification_steps_zh": [
+        "生产站点请勿拉取 RC 测试包，统一在预发布环境比对正式版差异。"
+      ],
+      "tags": [
+        "测试版本"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "e152295b9db4fa92",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Detected Resolved: Impact to Checkout and Multiple API's (PP-LIVE-110644)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110644",
+    "published_at": "2026-11-12",
+    "summary_raw": "Detected Resolved: We were experiencing outage affecting Refunds, Authorizations, Billing Agreements, Captures, Orders, Express Checkout APIs, Online Checkout, Retail Checkout, Crypto. Our engineers have resolved the issue, and the impact has been mitigated. Affected Regions: Global",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "PayPal 全球结账与退款/授权多接口故障回溯（已修复）",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站卖家与风控"
+      ],
+      "deadline": "已修复（需核对期间掉单）",
+      "impact_summary_zh": "PayPal 官方状态页记录了全球范围故障（编号 PP-LIVE-110644），波及退款、预授权、扣款、Express Checkout API 及线上/零售结账通道。虽然官方已宣布缓解恢复，但故障窗口内发起的异步回调与退款单仍可能存在状态不一致。",
+      "verification_steps_zh": [
+        "核对事件发生日期（2026-11-12）前后独立站后台状态卡在 Pending 的 PayPal 订单。",
+        "对失败的自动退款或扣款请求执行对账补单，防止客户重复付款或未收到退款投诉。",
+        "在独立站结账页保持信用卡（Stripe）备选通道显性可见，降低单通道故障掉单率。"
+      ],
+      "tags": [
+        "结账与支付",
+        "故障追踪"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "bdde6e95c32151c3",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Detected Resolved: Impact to Online Checkout (PP-LIVE-110567)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110567",
+    "published_at": "2026-11-06",
+    "summary_raw": "Detected Resolved: We were experiencing outage affecting Online Checkout. Our engineers have resolved the issue, and the impact has been mitigated. Affected Regions: Global",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "PayPal Online Checkout 全球在线结账异常事件（已恢复）",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站卖家与风控"
+      ],
+      "deadline": "已恢复（需核对转化波动）",
+      "impact_summary_zh": "PayPal 记录编号 PP-LIVE-110567 的全球 Online Checkout 服务中断，目前官方已缓解修复。投放团队若发现历史同日结账转化率骤降，可据此排除页面改版或广告物料误判。",
+      "verification_steps_zh": [
+        "比对当日弃单（Abandoned Checkouts）列表，针对性向 PayPal 支付中断买家补发挽回邮件。",
+        "确认独立站支付网关 Webhook 重试机制处于开启状态。"
+      ],
+      "tags": [
+        "结账与支付",
+        "故障追踪"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "682e3f12026fc35d",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Detected Resolved: Impact to Braintree (PP-LIVE-110566)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110566",
+    "published_at": "2026-11-06",
+    "summary_raw": "Detected Resolved: We were experiencing outage affecting Braintree. Our engineers have resolved the issue, and the impact has been mitigated. Affected Regions: Global",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "PayPal 旗下 Braintree 网关全局异常回溯（已修复）",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站卖家与风控"
+      ],
+      "deadline": "已修复（核查网关日志）",
+      "impact_summary_zh": "PayPal 旗下 Braintree 支付网关发生全球范围故障（编号 PP-LIVE-110566），目前已恢复正常。使用 Braintree 处理独立站信用卡与 PayPal 聚合收单的团队需留意异常日志与风控重试策略。",
+      "verification_steps_zh": [
+        "排查使用 Braintree SDK 的结账页是否在网关超时时正确弹出友好重试提示。",
+        "核查对账单中故障时间窗内的交易终态与 ERP 订单状态是否一致。"
+      ],
+      "tags": [
+        "结账与支付",
+        "故障追踪"
       ]
     },
     "analyzer_mode": "curated"

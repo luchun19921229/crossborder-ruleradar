@@ -1,4 +1,4 @@
-"""Verified live official feeds for cross-border e-commerce and payment platforms."""
+"""Verified live official feeds for cross-border e-commerce, payments, and security."""
 
 from __future__ import annotations
 
@@ -28,11 +28,25 @@ DEFAULT_SOURCES: list[FeedSource] = [
         url="https://stripe.com/blog/feed.rss",
     ),
     FeedSource(
+        id="paypal_status",
+        name="PayPal Global Checkout & API Status",
+        platform="PayPal",
+        category="Payments / Incidents",
+        url="https://www.paypal-status.com/feed/rss",
+    ),
+    FeedSource(
         id="woocommerce_dev",
         name="WooCommerce Developer Advisories",
         platform="WooCommerce",
         category="Open-Source Store / Security",
         url="https://developer.woocommerce.com/feed/",
+    ),
+    FeedSource(
+        id="wordpress_news",
+        name="WordPress Core & Security Releases",
+        platform="WordPress",
+        category="CMS / Security",
+        url="https://wordpress.org/news/feed/",
     ),
     FeedSource(
         id="amazon_sp_api",
@@ -47,5 +61,12 @@ DEFAULT_SOURCES: list[FeedSource] = [
         platform="Shopify",
         category="SDK / Auth",
         url="https://github.com/Shopify/shopify-app-js/releases.atom",
+    ),
+    FeedSource(
+        id="cloudflare_blog",
+        name="Cloudflare Security, WAF & Bot Updates",
+        platform="Cloudflare",
+        category="CDN / Bot & Security",
+        url="https://blog.cloudflare.com/rss/",
     ),
 ]
