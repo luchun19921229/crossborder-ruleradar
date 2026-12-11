@@ -1,20 +1,25 @@
 {
-  "generated_at": "2026-12-12 00:52:21 CST",
-  "heartbeat_runs": 2,
+  "generated_at": "2026-12-12 01:01:10 CST",
+  "heartbeat_runs": 3,
   "uptime_pct": 100.0,
   "latest_heartbeat": {
-    "timestamp": "2026-12-12 00:52:09 CST",
-    "label": "Autopilot-Baseline",
+    "timestamp": "2026-12-12 01:00:57 CST",
+    "label": "Turbo-Baseline",
     "feeds_ok": 9,
     "feeds_total": 9,
-    "avg_latency_ms": 1194,
-    "new_alerts_count": 0,
-    "gigs_total": 13,
-    "gigs_matched": 10,
+    "avg_latency_ms": 1138,
+    "new_alerts_count": 4,
+    "gigs_total": 8,
+    "gigs_matched": 4,
     "tests_ok": true,
-    "test_summary": "9 passed in 0.05s",
+    "test_summary": "10 passed in 0.06s",
     "assets_ok": true,
-    "missing_assets": []
+    "missing_assets": [],
+    "commercial_ready": false,
+    "commercial_missing": [
+      "真实微信号",
+      "dist/qr-pay.png"
+    ]
   },
   "revenue": {
     "monthly_cost_cny": 1450.0,
@@ -25,14 +30,8 @@
     "active_count": 0,
     "expiring_within_3d": []
   },
-  "live_gigs_count": 13,
+  "live_gigs_count": 8,
   "live_gigs_top5": [
-    {
-      "id": "1263184",
-      "title": "「长期采购」Agent RL 环境（私有代码库 / three.js / 终端任务等，团队及个人均可）",
-      "score": 28,
-      "quote": "¥599"
-    },
     {
       "id": "1263989",
       "title": "[北京][头部量化私募] C++ 系统工程师 & 数据架构师",
@@ -46,19 +45,25 @@
       "quote": "¥299"
     },
     {
-      "id": "1263873",
-      "title": "高级 Flutter 开发工程师/高级后端开发工程师（Golang / Rust）/",
-      "score": 19,
-      "quote": "¥99-¥199"
+      "id": "1263184",
+      "title": "「长期采购」Agent RL 环境（私有代码库 / three.js / 终端任务等，团队及个人均可）",
+      "score": 16,
+      "quote": "¥599"
     },
     {
-      "id": "1263910",
-      "title": "滴滴国际化现金贷团队组内急招直推，求研发简历",
-      "score": 10,
-      "quote": "¥399"
+      "id": "1263713",
+      "title": "[兼职/远程] 如果英语是你的工作语言，请进；自由远程，按周结算（最高 3000）",
+      "score": 6,
+      "quote": "¥299-¥599"
+    },
+    {
+      "id": "1261971",
+      "title": "外包私活，熟悉 Java 和 小程序. 功能不多，会沟通理解需求的来。",
+      "score": -5,
+      "quote": "¥299-¥599"
     }
   ],
-  "new_alerts_pending_count": 0,
+  "new_alerts_pending_count": 4,
   "readiness": {
     "has_gemini_key": false,
     "has_auto_notify_enabled": false,

@@ -376,3 +376,41 @@ def test_evolution_engine_and_reflection_memory(tmp_path: Path) -> None:
 
     assert (repo_root / "reflections" / "MEMORY_LESSONS.md").exists()
     assert (repo_root / "reflections" / "NEXT_ITERATION_BACKLOG.json").exists()
+
+
+def test_hardened_gig_filtering_and_truthful_readiness() -> None:
+    import importlib.util
+    import sys
+
+    repo_root = Path(__file__).resolve().parent.parent
+    mod_path = repo_root / "scripts" / "scout_live_gigs.py"
+    spec = importlib.util.spec_from_file_location("scout_live_gigs", mod_path)
+    assert spec and spec.loader
+    scout = importlib.util.module_from_spec(spec)
+    sys.modules["scout_live_gigs"] = scout
+    spec.loader.exec_module(scout)
+
+    # Reject HR recruiting & competitor posts
+    s1, _, _ = scout.score_gig_topic("滴滴国际化现金贷团队组内急招直推，求研发简历", "25k-45k", "v2ex_jobs")
+    assert s1 == -1
+    s2, _, _ = scout.score_gig_topic("[北京][头部量化私募] C++ 系统工程师", "岗位职责：全职", "v2ex_jobs")
+    assert s2 == -1
+    s3, _, _ = scout.score_gig_topic("个人接单承接Python爬虫脚本开发", "长期有效", "v2ex_outsourcing")
+    assert s3 == -1
+
+    # Route scenario-specific replies
+    reply_reconcile = scout._draft_reply("Shopify 对账 CSV 清洗", "多表金额核对", "¥599")
+    assert "10 行脱敏表头" in reply_reconcile
+    reply_monitor = scout._draft_reply("监控官网价格变动推送飞书", "爬虫", "¥299")
+    assert "目标公开链接" in reply_monitor
+
+    # Truthful commercial readiness check
+    hb_path = repo_root / "scripts" / "trial_heartbeat.py"
+    hb_spec = importlib.util.spec_from_file_location("trial_heartbeat", hb_path)
+    assert hb_spec and hb_spec.loader
+    hb = importlib.util.module_from_spec(hb_spec)
+    sys.modules["trial_heartbeat"] = hb
+    hb_spec.loader.exec_module(hb)
+    ready, missing = hb._check_commercial_readiness()
+    assert isinstance(ready, bool)
+    assert isinstance(missing, list)

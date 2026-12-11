@@ -4,3 +4,4 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | 2026-12-12 00:40:23 CST | Cycle-0-Launch | 9/9 | 2106 ms | 0 条 | 15/15 | ✅ PASS (8 passed in 0.05s) | ✅ 完整 |
 | 2026-12-12 00:52:09 CST | Autopilot-Baseline | 9/9 | 1194 ms | 0 条 | 10/13 | ✅ PASS (9 passed in 0.05s) | ✅ 完整 |
+| 2026-12-12 01:00:57 CST | Turbo-Baseline | 9/9 | 1138 ms | 4 条 | 4/8 | ✅ PASS (10 passed in 0.06s) | ✅ 技术完整 / ⚠️ 商业缺 真实微信号,dist/qr-pay.png |

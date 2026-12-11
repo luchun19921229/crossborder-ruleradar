@@ -58,6 +58,18 @@ def _check_feeds() -> tuple[int, int, int, list[dict]]:
     return ok_count, len(DEFAULT_SOURCES), avg_ms, new_raw_items
 
 
+def _check_commercial_readiness() -> tuple[bool, list[str]]:
+    missing: list[str] = []
+    config_path = ROOT / "config.json"
+    config_data = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    contact_wx = str(config_data.get("contact_wechat", "")).strip()
+    if not contact_wx or "请替换" in contact_wx:
+        missing.append("真实微信号")
+    if not (ROOT / "dist" / "qr-pay.png").exists():
+        missing.append("dist/qr-pay.png")
+    return len(missing) == 0, missing
+
+
 def _run_gig_scout() -> tuple[int, int]:
     spec = importlib.util.spec_from_file_location(
         "scout_live_gigs", ROOT / "scripts" / "scout_live_gigs.py"
@@ -68,8 +80,8 @@ def _run_gig_scout() -> tuple[int, int]:
     spec.loader.exec_module(mod)
     leads = mod.scout_v2ex()
     mod.write_leads_artifacts(leads)
-    matched = sum(1 for item in leads if item["score"] > 0)
-    return len(leads), matched
+    positive = sum(1 for item in leads if item["score"] > 0)
+    return len(leads), positive
 
 
 def _run_pytest() -> tuple[bool, str]:
@@ -149,6 +161,7 @@ def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
     gigs_total, gigs_matched = _run_gig_scout()
     tests_ok, test_summary = _run_pytest()
     assets_ok, missing_assets = _check_assets()
+    commercial_ready, commercial_missing = _check_commercial_readiness()
 
     record = {
         "timestamp": ts,
@@ -163,6 +176,8 @@ def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
         "test_summary": test_summary,
         "assets_ok": assets_ok,
         "missing_assets": missing_assets,
+        "commercial_ready": commercial_ready,
+        "commercial_missing": commercial_missing,
     }
 
     history: list[dict] = []
@@ -179,10 +194,12 @@ def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
             encoding="utf-8",
         )
 
+    tech_str = "✅ 技术完整" if assets_ok else "❌ 缺 " + ",".join(missing_assets)
+    biz_str = "✅ 可收款" if commercial_ready else "⚠️ 商业缺 " + ",".join(commercial_missing)
     row = (
         f"| {ts} | {label} | {feeds_ok}/{feeds_total} | {avg_ms} ms | {len(new_alerts)} 条{'(已自动同步)' if auto_synced else ''} | "
         f"{gigs_matched}/{gigs_total} | {'✅ PASS' if tests_ok else '❌ FAIL'} ({test_summary}) | "
-        f"{'✅ 完整' if assets_ok else '❌ 缺 ' + ','.join(missing_assets)} |\n"
+        f"{tech_str} / {biz_str} |\n"
     )
     with LOG_MD.open("a", encoding="utf-8") as f:
         f.write(row)
@@ -191,7 +208,8 @@ def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
 
     print(
         f"[{label}] feeds={feeds_ok}/{feeds_total} ({avg_ms}ms) | new_alerts={len(new_alerts)} | "
-        f"auto_synced={auto_synced} | gigs={gigs_matched}/{gigs_total} | pytest={'PASS' if tests_ok else 'FAIL'} | assets={'OK' if assets_ok else 'MISSING'}"
+        f"auto_synced={auto_synced} | gigs={gigs_matched}/{gigs_total} | pytest={'PASS' if tests_ok else 'FAIL'} | "
+        f"tech={'OK' if assets_ok else 'MISSING'} | commercial={'READY' if commercial_ready else 'MISSING:' + ','.join(commercial_missing)}"
     )
     return record
 

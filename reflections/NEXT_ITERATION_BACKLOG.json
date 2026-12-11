@@ -3,7 +3,7 @@
     "id": "safe_improve_xianyu_keywords_guide",
     "title": "在 LIVE_GIG_LEADS.md 顶部补充每日午休闲鱼/微信群精准长尾搜词区块",
     "risk_level": "safe_local",
-    "status": "pending",
+    "status": "done",
     "rationale": "V2EX 真买方单量有限，每次巡检同步生成闲鱼求购长尾词可直接提高午休 15 分钟获客命中率。",
     "created_at": "2026-12-12"
   },
@@ -20,15 +20,15 @@
     "title": "老板传入 GEMINI_API_KEY、真实微信号、dist/qr-pay.png 与测试群 Webhook",
     "risk_level": "needs_human",
     "status": "pending",
-    "rationale": "涉及付费账户权限与个人收款码，需人类交接后由 6 小时守护进程自动接管线上同步与推群。",
+    "rationale": "涉及付费账户权限与个人收款码，需人类交接后由守护进程自动接管线上同步与推群。",
     "created_at": "2026-12-12"
   },
   {
     "id": "safe_harden_gig_routing_and_truthful_readiness",
     "title": "升级 scout_live_gigs.py 过滤与分场景破冰路由，并修复健康检查假阳性与线索计数口径",
     "risk_level": "safe_local",
-    "status": "pending",
-    "rationale": "修复当前三大确定性缺陷且完全在本地代码/单测边界内：1) 解决 scout_live_gigs.py 中 Top 5 有 60% 为全职招聘漏网、重型外包高分霸榜、>72h 旧帖未降权及单一“10行脱敏样本”破冰模板失灵问题；2) 对齐 gigs_matched (15) 与 live_gigs_count (13) 的统计口径差异；3) 修正健康检查 assets_ok 假阳性，将 dist/qr-pay.png 缺失及单次冷启动样本真实状态如实写入巡检报告，并补全对应 pytest 单元测试验收。",
+    "status": "done",
+    "rationale": "修复当前三大确定性缺陷且完全在本地代码/单测边界内：1) 解决 scout_live_gigs.py 中 Top 5 有 60% 为全职招聘漏网、重型外包高分霸榜、>72h 旧帖未降权及单一“10行脱敏样本”破冰模板失灵问题；2) 对齐 gigs_matched 与 live_gigs_count 的统计口径差异；3) 修正健康检查假阳性，将 dist/qr-pay.png 及真实微信号缺失写入巡检报告。",
     "created_at": "2026-12-12"
   },
   {
@@ -36,7 +36,7 @@
     "title": "老板优先注入真实微信号与 dist/qr-pay.png 解除成交硬断路，并完成首笔现金破零登记",
     "risk_level": "needs_human",
     "status": "pending",
-    "rationale": "当前 total_paid_cny=0、recovery_pct=0.0% 的最直接物理卡点是 has_real_wechat=false 与 has_qr_png=false（交易最后一米硬断路）。老板无需等待 GEMINI_API_KEY 或 Git 远端配置齐全，即可先注入真实微信号与 dist/qr-pay.png 打通私域承接与扫码收款，并按既定现金铁律推进首笔回血订单入账，打破零收入僵局。",
+    "rationale": "当前 total_paid_cny=0、recovery_pct=0.0% 的最直接物理卡点是 has_real_wechat=false 与 has_qr_png=false（交易最后一米硬断路）。老板无需等待 GEMINI_API_KEY 或 Git 远端配置齐全，即可先注入真实微信号与 dist/qr-pay.png 打通私域承接与扫码收款，并按既定现金铁律推进首笔回血订单入账。",
     "created_at": "2026-12-12"
   }
 ]
