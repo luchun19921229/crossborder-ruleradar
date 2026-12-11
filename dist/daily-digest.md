@@ -1,6 +1,6 @@
 # RuleRadar 出海合规哨兵 · 每日平台规则变更影响清单 (2026-12-12)
 
-> 本期共监控 **9** 个海外官方一手更新源，收录 **31** 条最新变更：🔴 紧急必改 **4** 条 · 🟡 重点关注 **9** 条 · 🔵 常规动态 **18** 条
+> 本期共监控 **9** 个海外官方一手更新源，收录 **39** 条最新变更：🔴 紧急必改 **4** 条 · 🟡 重点关注 **11** 条 · 🔵 常规动态 **24** 条
 
 ## 🔴 紧急必改 (Critical — 涉及废弃/安全/强制迁移)
 
@@ -50,7 +50,29 @@
 
 ## 🟡 重点关注 (Warning — 涉及结账/API行为变化)
 
-### 1. [Shopify] Shopify 第三方支付应用支持单店多主体收款路由
+### 1. [Shopify] Shopify GraphQL API支持订单坏账核销及ERP对账调整
+- **原文标题**：Write-off order balances with the GraphQL Admin API and Customer Account API（发布日期：2026-12-11）
+- **受影响角色**：Shopify独立站卖家 / ERP与财务应用服务商 / 建站/插件服务商
+- **关键时间/截止**：`2027-01 API版本生效` | **标签**：GraphQL API · 财务对账 · 订单管理 · 权限配置
+- **影响研判**：Shopify在2027-01版GraphQL Admin API及Customer Account API中新增订单余额核销功能，商家可在不录入支付的情况下减免全部或部分订单欠款。财务与ERP类应用需调整销售协议解析逻辑，将坏账明细记录为WriteOffSale而非以前版本的UnknownSale。此外，进行坏账核销及撤销操作需额外申请write_order_write_offs权限作用域。
+- **三步验证清单**：
+  1. 检查ERP及财务对账系统的集成代码，确保从2027-01版本开始正确将坏账解析为WriteOffSale条目。
+  2. 若插件需要主动创建或撤销订单坏账核销，向Shopify提交并配置write_order_write_offs权限申请。
+  3. 在测试环境中验证Customer Account API返回的坏账总额（total written-off amount）是否在买家端正常展示。
+- **官方出处**：https://shopify.dev/changelog/write-offs-in-the-graphql-admin-and-customer-api
+
+### 2. [Shopify] Shopify发布Polaris 2.1预发布版，新增表格与选择器组件并提升最低浏览器要求
+- **原文标题**：Polaris 2.1-r.c available to test（发布日期：2026-12-11）
+- **受影响角色**：Shopify应用开发者 / Shopify建站/插件服务商 / 前端UI工程师
+- **关键时间/截止**：`立即生效 / 持续关注` | **标签**：Polaris · SDK升级 · UI组件库 · 前端兼容性
+- **影响研判**：Shopify推出Polaris 2.1 Release Candidate测试版，提供了新的选择器、字段和表格组件，支持选择、排序、筛选及嵌套行功能。本次更新还修复了多项无障碍和布局缺陷，并提高了最低支持的浏览器版本，可能影响旧版浏览器的兼容性。
+- **三步验证清单**：
+  1. 在开发与测试环境中安装Polaris 2.1-rc版本，测试新组件的交互与兼容性。
+  2. 对照最新提升的最低浏览器版本要求，评估并排查受影响的用户端及浏览器设备。
+  3. 运行UI回归测试与无障碍功能测试，确认现有插件或应用界面显示正常。
+- **官方出处**：https://shopify.dev/changelog/polaris-2-1-r-c-1
+
+### 3. [Shopify] Shopify 第三方支付应用支持单店多主体收款路由
 - **原文标题**：Multiple payment accounts for third-party payment providers（发布日期：2026-12-10）
 - **受影响角色**：跨境收单与财务 / Shopify建站/插件服务商 / Shopify独立站卖家
 - **关键时间/截止**：`Payments Apps API 2027-01 RC 可用` | **标签**：结账与支付 · API变更/废弃
@@ -61,7 +83,7 @@
   3. 将 Payments Apps API 请求与支付扩展版本同步升级至 2027-01 后再灰度上线。
 - **官方出处**：https://shopify.dev/changelog/multiple-payment-accounts-for-third-party-payment-providers
 
-### 2. [WooCommerce] WooCommerce 11.3.2 发布：安全加固并兼容 PHP 8.5
+### 4. [WooCommerce] WooCommerce 11.3.2 发布：安全加固并兼容 PHP 8.5
 - **原文标题**：WooCommerce 11.3.2 Release Notes（发布日期：2026-12-10）
 - **受影响角色**：WooCommerce独立站卖家 / WordPress技术运维
 - **关键时间/截止**：`立即生效 / 建议本周内升级` | **标签**：安全与权限 · SDK/接口更新
@@ -72,7 +94,7 @@
   3. 确认无 Deprecated 致命告警后再同步推至正式站。
 - **官方出处**：https://developer.woocommerce.com/2026/12/10/woocommerce-11-3-2/
 
-### 3. [Shopify] Shopify POS 落地瑞典：强制要求在线联网及 Comply SE 税务合规
+### 5. [Shopify] Shopify POS 落地瑞典：强制要求在线联网及 Comply SE 税务合规
 - **原文标题**：Shopify POS is now supported in Sweden（发布日期：2026-12-09）
 - **受影响角色**：Shopify独立站卖家 / 跨境收单与财务 / Shopify建站/插件服务商
 - **关键时间/截止**：`立即生效（需 Shopify POS v11.19+）` | **标签**：税务合规 · 结账与支付
@@ -83,7 +105,7 @@
   3. 确保门店具备稳定联网备用方案（如 4G/5G 备份），避免断网导致无法开单。
 - **官方出处**：https://changelog.shopify.com/posts/shopify-pos-is-now-supported-in-sweden
 
-### 4. [Shopify] Shopify Flow 上线 AI「Evaluate data」节点（含频次限制与数据出境提醒）
+### 6. [Shopify] Shopify Flow 上线 AI「Evaluate data」节点（含频次限制与数据出境提醒）
 - **原文标题**：Flow: New "Evaluate data" task（发布日期：2026-12-09）
 - **受影响角色**：Shopify独立站卖家 / Shopify建站/插件服务商
 - **关键时间/截止**：`立即生效 / 持续关注` | **标签**：店铺自动化 · 隐私合规
@@ -94,7 +116,7 @@
   3. 确认传输字段不包含敏感个人隐私数据或已符合店铺隐私政策声明。
 - **官方出处**：https://changelog.shopify.com/posts/flow-new-evaluate-data-task
 
-### 5. [WordPress] WordPress 7.2 正式版发布，WooCommerce 站点注意兼容测试
+### 7. [WordPress] WordPress 7.2 正式版发布，WooCommerce 站点注意兼容测试
 - **原文标题**：WordPress 7.2 “Vince”（发布日期：2026-12-08）
 - **受影响角色**：WooCommerce独立站卖家 / WordPress技术运维
 - **关键时间/截止**：`大版本升级前先沙盒验证` | **标签**：核心版本发布 · CMS兼容
@@ -105,7 +127,7 @@
   3. 优先确保此前发布的 WooCommerce 11.3.2 安全补丁已应用。
 - **官方出处**：https://wordpress.org/news/2026/12/vince/
 
-### 6. [Stripe] Stripe 加速后量子加密（PQC）全量推进，年底前覆盖 API 握手
+### 8. [Stripe] Stripe 加速后量子加密（PQC）全量推进，年底前覆盖 API 握手
 - **原文标题**：Securing internet commerce with post-quantum cryptography (PQC)（发布日期：2026-12-03）
 - **受影响角色**：跨境收单与财务 / 独立站技术开发
 - **关键时间/截止**：`2026-12-31 前全面上线` | **标签**：安全与权限 · 结账与支付
@@ -116,7 +138,7 @@
   3. 在 Stripe 测试模式与预发布节点开启连续支付与 Webhook 回调拨测。
 - **官方出处**：https://stripe.com/blog/pqc
 
-### 7. [PayPal] PayPal 全球结账与退款/授权多接口故障回溯（已修复）
+### 9. [PayPal] PayPal 全球结账与退款/授权多接口故障回溯（已修复）
 - **原文标题**：Detected Resolved: Impact to Checkout and Multiple API's (PP-LIVE-110644)（发布日期：2026-11-12）
 - **受影响角色**：跨境收单与财务 / 独立站卖家与风控
 - **关键时间/截止**：`已修复（需核对期间掉单）` | **标签**：结账与支付 · 故障追踪
@@ -127,7 +149,7 @@
   3. 在独立站结账页保持信用卡（Stripe）备选通道显性可见，降低单通道故障掉单率。
 - **官方出处**：https://www.paypal-status.com/history/eventdetails/110644
 
-### 8. [PayPal] PayPal Online Checkout 全球在线结账异常事件（已恢复）
+### 10. [PayPal] PayPal Online Checkout 全球在线结账异常事件（已恢复）
 - **原文标题**：Detected Resolved: Impact to Online Checkout (PP-LIVE-110567)（发布日期：2026-11-06）
 - **受影响角色**：跨境收单与财务 / 独立站卖家与风控
 - **关键时间/截止**：`已恢复（需核对转化波动）` | **标签**：结账与支付 · 故障追踪
@@ -137,7 +159,7 @@
   2. 确认独立站支付网关 Webhook 重试机制处于开启状态。
 - **官方出处**：https://www.paypal-status.com/history/eventdetails/110567
 
-### 9. [PayPal] PayPal 旗下 Braintree 网关全局异常回溯（已修复）
+### 11. [PayPal] PayPal 旗下 Braintree 网关全局异常回溯（已修复）
 - **原文标题**：Detected Resolved: Impact to Braintree (PP-LIVE-110566)（发布日期：2026-11-06）
 - **受影响角色**：跨境收单与财务 / 独立站卖家与风控
 - **关键时间/截止**：`已修复（核查网关日志）` | **标签**：结账与支付 · 故障追踪
@@ -180,7 +202,40 @@
   2. 仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。
 - **官方出处**：https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference
 
-### 4. [Cloudflare] Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）
+### 4. [Shopify] Shopify GraphQL API 2027-01版新增集合更新源追踪字段
+- **原文标题**：Read created and updated sources with CollectionUpdatePayload.changes in API version 2027-01（发布日期：2026-12-11）
+- **受影响角色**：Shopify建站/插件服务商 / 商品与系列管理工具开发商
+- **关键时间/截止**：`立即生效 / 持续关注` | **标签**：GraphQL API · API升级 · 商品管理
+- **影响研判**：Shopify在GraphQL Admin API 2027-01版本中为CollectionUpdatePayload新增了非破坏性的changes字段。开发者现在可以精准获取collectionUpdate变更中新建或更新的源及其条件，现有API调用不受影响且无需强制调整。
+- **三步验证清单**：
+  1. 评估现有商品系列管理插件或内部ERP系统是否需要使用changes字段来优化增量更新逻辑。
+  2. 如需使用新特性，请在测试环境中将GraphQL API版本切换至2027-01并校验CollectionUpdatePayload数据输出。
+  3. 确认生产环境现有collectionUpdate Mutation无报错，保持正常运行。
+- **官方出处**：https://shopify.dev/changelog/read-created-and-updated-sources-with-collectionupdatepayload-changes
+
+### 5. [Shopify] Shopify 2027-01 API新增linkedCollections字段
+- **原文标题**：Add linkedCollections field to CollectionSource in API version 2027-01（发布日期：2026-12-11）
+- **受影响角色**：Shopify应用开发者 / 建站/插件服务商
+- **关键时间/截止**：`立即生效 / 持续关注` | **标签**：Shopify · GraphQL API · API升级
+- **影响研判**：Shopify在GraphQL Admin API 2027-01版本中为CollectionSource新增了linkedCollections关联查询字段。本次更新为向后兼容的增量变更，现有查询不会受到影响且无需强制修改。开发者可利用此字段在更新或删除集合源前，向商家展示受影响的商品系列列表。
+- **三步验证清单**：
+  1. 评估当前应用是否需要升级至2027-01 API版本以集成linkedCollections关联查询
+  2. 在测试环境中调用新字段并验证游标分页逻辑与数据准确性
+  3. 在应用UI中增加修改或删除集合源前的受影响系列预检提示
+- **官方出处**：https://shopify.dev/changelog/add-linkedcollections-field-to-collectionsource
+
+### 6. [Shopify] Shopify支持导出店铺活动日志为CSV文件 助力合规审计与风控
+- **原文标题**：Export your Store activity log as a CSV file（发布日期：2026-12-11）
+- **受影响角色**：Shopify独立站卖家 / 跨境电商运维与风控团队 / 建站与运维服务商
+- **关键时间/截止**：`立即生效 / 持续关注` | **标签**：合规审计 · 安全风控 · 店铺日志 · 后台更新
+- **影响研判**：Shopify上线店铺活动日志导出功能，商家最多可一次性导出100万条近18个月内的操作记录。导出的CSV数据包含变更前后数值对比，登录与访问日志还包含IP地址、User Agent及Session ID。具有日志查看权限的员工均可操作导出，便于内部合规审查及安全排查。
+- **三步验证清单**：
+  1. 登录Shopify后台进入“Settings > General > Store activity log”，验证导出按钮及筛选功能是否可用。
+  2. 配置所需时间范围与操作类型筛选，点击Export并通过邮件下载查看导出的CSV/ZIP日志数据。
+  3. 排查具备活动日志查看权限的员工账号列表，根据最小权限原则管控审计数据的导出权限。
+- **官方出处**：https://changelog.shopify.com/posts/export-your-store-activity-log-as-a-csv-file
+
+### 7. [Cloudflare] Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）
 - **原文标题**：What we learned from scaling Git to 40 million repos in 3 months（发布日期：2026-12-10）
 - **受影响角色**：独立站技术开发 / 跨境站点安全与运维
 - **关键时间/截止**：`已正式开放 (GA)` | **标签**：开发工具 · 基础设施
@@ -189,7 +244,18 @@
   1. 重度使用 Cloudflare Workers/Pages 部署独立站边缘工具的团队可评估其免费托管额度。
 - **官方出处**：https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/
 
-### 5. [Shopify] Shopify 订单明细新增下单时退货承诺快照字段
+### 8. [Cloudflare] Cloudflare推出云工作负载安全，事前拦截AWS与GCP高风险配置
+- **原文标题**：Introducing Cloud Workload Security: A policy check before cloud changes（发布日期：2026-12-10）
+- **受影响角色**：独立站运维与DevOps团队 / Cloudflare建站服务商 / 多云架构技术服务商
+- **关键时间/截止**：`立即生效 / 持续关注` | **标签**：安全风控 · 多云安全 · 云配置合规
+- **影响研判**：Cloudflare推出Cloud Workload Security功能，从传统事后检测转向事前防御。该功能可在AWS、Google Cloud及Cloudflare API变更生效前进行策略校验，直接拦截高风险的云端配置修改，防止因误操作导致的安全漏洞。
+- **三步验证清单**：
+  1. 排查团队目前在AWS、Google Cloud及Cloudflare上的云资源部署与API变更流程。
+  2. 在Cloudflare控制台中评估并开启Cloud Workload Security策略检查功能。
+  3. 在测试环境中模拟部署高风险变更，验证策略拦截与告警机制是否正常运行。
+- **官方出处**：https://blog.cloudflare.com/introducing-cloud-workload-security/
+
+### 9. [Shopify] Shopify 订单明细新增下单时退货承诺快照字段
 - **原文标题**：`LineItem` now includes `returnPromises`（发布日期：2026-12-10）
 - **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
 - **关键时间/截止**：`GraphQL Admin API 2027-01 起生效` | **标签**：SDK/接口更新 · 售后与订单
@@ -200,7 +266,7 @@
   3. 评估在客服与 RMA 售后页面中直接读取下单快照替代全局硬编码退货规则。
 - **官方出处**：https://shopify.dev/changelog/lineitem-now-includes-returnpromises
 
-### 6. [Shopify] Shopify 商品专辑排序接口单次上限扩至 1,000 个 SKU
+### 10. [Shopify] Shopify 商品专辑排序接口单次上限扩至 1,000 个 SKU
 - **原文标题**：Declarative collection reorders with operation in API version 2027-01（发布日期：2026-12-10）
 - **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
 - **关键时间/截止**：`API 2027-01 起生效（旧参数兼容）` | **标签**：SDK/接口更新 · 店铺运营效率
@@ -210,7 +276,7 @@
   2. 确认重排任务中不会同时传入 moves 与冲突的索引下标。
 - **官方出处**：https://shopify.dev/changelog/declarative-collection-reorders-with-operation
 
-### 7. [Stripe] Stripe 扩展 AI 代理财务与税号配置授权能力
+### 11. [Stripe] Stripe 扩展 AI 代理财务与税号配置授权能力
 - **原文标题**：Launch and grow your business faster with Stripe in Claude Duet（发布日期：2026-12-10）
 - **受影响角色**：跨境收单与财务 / 独立站技术开发
 - **关键时间/截止**：`立即生效 / 持续关注` | **标签**：结账与支付 · 税务合规
@@ -220,7 +286,7 @@
   2. 对财务与税务配置类接口坚持使用最小权限原则（Restricted Keys）并保留操作审计日志。
 - **官方出处**：https://stripe.com/blog/launch-and-grow-your-business-faster-with-stripe-in-claude-duet
 
-### 8. [Stripe] Stripe 发布全球增长最快百强 AI 企业收款与订阅模式洞察
+### 12. [Stripe] Stripe 发布全球增长最快百强 AI 企业收款与订阅模式洞察
 - **原文标题**：Inside the 100 fastest-growing AI companies on Stripe: Insights from our data（发布日期：2026-12-10）
 - **受影响角色**：独立站技术开发 / 跨境收单与财务
 - **关键时间/截止**：`行业基准参考` | **标签**：结账与支付 · 商业基准
@@ -230,7 +296,7 @@
   2. 关注 Stripe Billing 用量计费与防流失挽回（Smart Retries）配置。
 - **官方出处**：https://stripe.com/blog/inside-the-100-fastest-growing-ai-companies-on-stripe-insights-from-our-data
 
-### 9. [Shopify] Shopify 数据分析新增「未触发浏览器追踪」会话统计维度
+### 13. [Shopify] Shopify 数据分析新增「未触发浏览器追踪」会话统计维度
 - **原文标题**：Analytics can now count sessions that browser tracking misses（发布日期：2026-12-08）
 - **受影响角色**：Shopify独立站卖家 / 独立站投放与运营
 - **关键时间/截止**：`2026-12-08 起上线（可回溯至 2026-09-21）` | **标签**：数据分析 · 广告归因
@@ -240,7 +306,7 @@
   2. 分析广告着陆页加载过慢导致的 Not detected 占比，优化首屏速度以防 Pixel 漏报。
 - **官方出处**：https://changelog.shopify.com/posts/analytics-can-now-count-sessions-that-browser-tracking-misses
 
-### 10. [Stripe] Stripe × OpenRouter 发布 2026 AI 经济与 Token 成本趋势报告
+### 14. [Stripe] Stripe × OpenRouter 发布 2026 AI 经济与 Token 成本趋势报告
 - **原文标题**：What 3.13 quadrillion tokens processed on OpenRouter show about the AI economy in 2026（发布日期：2026-12-08）
 - **受影响角色**：独立站技术开发 / 跨境收单与财务
 - **关键时间/截止**：`行业趋势参考` | **标签**：成本优化 · 商业基准
@@ -250,7 +316,7 @@
   2. 评估将高并发简单任务路由至高性价比轻量模型以降低单客成本。
 - **官方出处**：https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026
 
-### 11. [Shopify] Shopify App SDK 会话存储包 SQLite 8.0.6 维护更新
+### 15. [Shopify] Shopify App SDK 会话存储包 SQLite 8.0.6 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-sqlite@8.0.6（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -260,7 +326,7 @@
   2. 在 CI 跑通常规依赖小版本升级测试。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-sqlite%408.0.6
 
-### 12. [Shopify] Shopify App SDK 会话存储包 Redis 8.0.6 维护更新
+### 16. [Shopify] Shopify App SDK 会话存储包 Redis 8.0.6 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-redis@8.0.6（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -270,7 +336,7 @@
   2. 常规迭代窗口合并升级并在测试店验证 OAuth 登录态持久化。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-redis%408.0.6
 
-### 13. [Shopify] Shopify App SDK 会话存储包 Prisma 11.0.6 维护更新
+### 17. [Shopify] Shopify App SDK 会话存储包 Prisma 11.0.6 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-prisma@11.0.6（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -280,7 +346,7 @@
   2. 在预发布环境验证应用安装授权（OAuth）流程。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-prisma%4011.0.6
 
-### 14. [Shopify] Shopify App SDK 会话存储包 PostgreSQL 9.0.2 维护更新
+### 18. [Shopify] Shopify App SDK 会话存储包 PostgreSQL 9.0.2 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-postgresql@9.0.2（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -290,7 +356,7 @@
   2. 确认数据库连接池在并发 Webhook 场景下无异常报错。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-postgresql%409.0.2
 
-### 15. [WooCommerce] WooCommerce 推出 WordPress Studio 本地极速蓝图环境
+### 19. [WooCommerce] WooCommerce 推出 WordPress Studio 本地极速蓝图环境
 - **原文标题**：Simplifying local WooCommerce development with WordPress Studio（发布日期：2026-12-03）
 - **受影响角色**：WordPress技术运维 / WooCommerce独立站卖家
 - **关键时间/截止**：`立即生效 / 工具效率提升` | **标签**：开发工具 · 运维效率
@@ -300,7 +366,7 @@
   2. 将本次 11.3.2 安全升级与 11.4 区块测试优先放入 Studio 蓝图环境验证。
 - **官方出处**：https://developer.woocommerce.com/2026/12/03/local-woocommerce-wordpress-studio/
 
-### 16. [WordPress] WordPress 7.2 RC4 候选版归档（严禁用于生产站）
+### 20. [WordPress] WordPress 7.2 RC4 候选版归档（严禁用于生产站）
 - **原文标题**：WordPress 7.2 Release Candidate 4（发布日期：2026-12-01）
 - **受影响角色**：WordPress技术运维
 - **关键时间/截止**：`仅限测试环境` | **标签**：测试版本
@@ -309,7 +375,7 @@
   1. 核查测试环境是否误留 Beta Tester 插件开启状态，正式站必须锁定稳定发布通道。
 - **官方出处**：https://wordpress.org/news/2026/12/wordpress-7-2-release-candidate-4/
 
-### 17. [WordPress] WordPress 7.2 RC3 候选版归档（仅限沙盒评估）
+### 21. [WordPress] WordPress 7.2 RC3 候选版归档（仅限沙盒评估）
 - **原文标题**：WordPress 7.2 Release Candidate 3（发布日期：2026-11-24）
 - **受影响角色**：WordPress技术运维
 - **关键时间/截止**：`仅限测试环境` | **标签**：测试版本
@@ -318,7 +384,28 @@
   1. 生产站点请勿拉取 RC 测试包，统一在预发布环境比对正式版差异。
 - **官方出处**：https://wordpress.org/news/2026/11/wordpress-7-2-release-candidate-3/
 
-### 18. [Amazon SP-API] Amazon SP-API 模型仓库 v2026.08 正式版发布
+### 22. [WordPress] WordPress 7.2发布直播将于12月8日举行，展示新主题及功能
+- **原文标题**：Join the WordPress 7.2 Release Celebration Livestream（发布日期：2026-11-23）
+- **受影响角色**：WordPress独立站卖家 / WooCommerce建站服务商 / WordPress开发者与插件服务商
+- **关键时间/截止**：`2026-12-08 16:00 UTC` | **标签**：版本更新 · 官方直播 · WordPress 7.2
+- **影响研判**：WordPress官方将于2026年12月8日16:00 UTC举行7.2版本发布庆祝直播。新版本将推出全新默认主题Ipsum及/random随机文章探索功能。团队可借此机会提前了解新版本特性与演示内容。
+- **三步验证清单**：
+  1. 关注官方发布文章并在日历中添加2026年12月8日16:00 UTC的直播日程。
+  2. 提前在测试环境中规划针对WordPress 7.2新特性及新默认主题Ipsum的兼容性测试。
+- **官方出处**：https://wordpress.org/news/2026/11/7-2-release-celebration/
+
+### 23. [PayPal] PayPal旗下Venmo系统例行维护通知：部分用户或面临至多60秒服务中断
+- **原文标题**：Initial Notification: PayPal Live Site Maintenance (PP-LIVE-110458)（发布日期：2026-11-05）
+- **受影响角色**：Shopify独立站卖家 / 建站/插件服务商 / 跨境收单与财务
+- **关键时间/截止**：`2026年11月5日 09:00 - 09:30 GMT` | **标签**：系统维护 · Venmo支付 · 结账与支付
+- **影响研判**：PayPal旗下Venmo品牌计划于GMT时间11月5日09:00至09:30进行例行系统维护。维护期间，部分用户在进行Venmo相关支付时可能会遭遇最长60秒的短暂服务中断。独立站卖家及服务商需注意该时段内的支付成功率及交易状态变化。
+- **三步验证清单**：
+  1. 在11月5日 09:00-09:30 GMT维护窗口期内，密切监控Venmo支付渠道的实时交易成功率。
+  2. 排查系统在遭遇60秒内短暂服务中断时的自动重试机制与订单异常提示逻辑是否有效。
+  3. 若维护期间产生未决或超时订单，及时通过PayPal后台或API进行订单状态确认与对账。
+- **官方出处**：https://www.paypal-status.com/history/eventdetails/110458
+
+### 24. [Amazon SP-API] Amazon SP-API 模型仓库 v2026.08 正式版发布
 - **原文标题**：v2026.08（发布日期：2026-08-26）
 - **受影响角色**：Amazon ERP/工具服务商 / Amazon运营与IT团队
 - **关键时间/截止**：`已发布（版本基准对齐）` | **标签**：SDK/接口更新 · ERP适配

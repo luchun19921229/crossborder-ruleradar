@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-12 01:17:54 CST",
-  "state_fingerprint": "0efe98ef73004cc1",
+  "generated_at": "2026-12-12 01:51:57 CST",
+  "state_fingerprint": "2bed4065e9301b0f",
   "latest_tick": {
-    "timestamp": "2026-12-12 01:17:54 CST",
-    "label": "Refactor-Verify",
+    "timestamp": "2026-12-12 01:51:57 CST",
+    "label": "Live-Gemini-Verify",
     "feeds_ok": 9,
     "feeds_total": 9,
-    "avg_latency_ms": 1522,
-    "new_alerts_pending": 8,
-    "auto_synced": false,
+    "avg_latency_ms": 3837,
+    "new_alerts_pending": 0,
+    "auto_synced": true,
     "v2ex_ok": true,
     "qualified_gigs_count": 0,
     "assets_ok": true,
@@ -16,8 +16,7 @@
     "commercial_ready": false,
     "commercial_missing": [
       "真实微信号",
-      "dist/qr-pay.png",
-      "GEMINI_API_KEY"
+      "dist/qr-pay.png"
     ]
   },
   "revenue": {
@@ -33,9 +32,9 @@
     "expiring_within_3d": []
   },
   "qualified_gigs_top5": [],
-  "new_alerts_pending_count": 8,
+  "new_alerts_pending_count": 0,
   "readiness": {
-    "has_gemini_key": false,
+    "has_gemini_key": true,
     "has_auto_notify_enabled": false,
     "has_real_wechat": false,
     "has_qr_png": false

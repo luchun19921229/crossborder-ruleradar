@@ -64,5 +64,23 @@
       "dist/qr-pay.png",
       "GEMINI_API_KEY"
     ]
+  },
+  {
+    "timestamp": "2026-12-12 01:51:57 CST",
+    "label": "Live-Gemini-Verify",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 3837,
+    "new_alerts_pending": 0,
+    "auto_synced": true,
+    "v2ex_ok": true,
+    "qualified_gigs_count": 0,
+    "assets_ok": true,
+    "missing_assets": [],
+    "commercial_ready": false,
+    "commercial_missing": [
+      "真实微信号",
+      "dist/qr-pay.png"
+    ]
   }
 ]

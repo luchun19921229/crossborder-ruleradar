@@ -29,6 +29,70 @@
     "analyzer_mode": "curated"
   },
   {
+    "item_id": "e93dca4f93199f26",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Write-off order balances with the GraphQL Admin API and Customer Account API",
+    "link": "https://shopify.dev/changelog/write-offs-in-the-graphql-admin-and-customer-api",
+    "published_at": "2026-12-11",
+    "summary_raw": "Write off order balances with the GraphQL Admin API As of API version 2027-01, the GraphQL Admin API adds the orderCreateWriteOff and orderReverseWriteOffs mutations, plus new fields that let you read write-offs on orders. You can use these to waive all or part of an order’s outstanding balance that a merchant chooses not to collect, without recording a payment. The Customer Account API also exposes the total written-off amount on an order so customers can see it. Merchants can already waive balances in the Shopify admin, so orders that your app reads might already include write-offs. If your app reconciles orders, such as an ERP or accounting app, then record the WriteOffSale entries in each order’s sales agreements. In earlier API versions, these sales appear as UnknownSale with the UNKNOWN line type. To read write-offs, your app needs only the read_orders access scope . To create or reverse write-offs, request the write_order_write_offs access scope. No action is required. If you want to support write-offs in your app, or reconcile them correctly, see Write off order balances to learn how to write off balances, record write-offs, handle reversals, and subscribe to write-off c...",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify GraphQL API支持订单坏账核销及ERP对账调整",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "ERP与财务应用服务商",
+        "建站/插件服务商"
+      ],
+      "deadline": "2027-01 API版本生效",
+      "impact_summary_zh": "Shopify在2027-01版GraphQL Admin API及Customer Account API中新增订单余额核销功能，商家可在不录入支付的情况下减免全部或部分订单欠款。财务与ERP类应用需调整销售协议解析逻辑，将坏账明细记录为WriteOffSale而非以前版本的UnknownSale。此外，进行坏账核销及撤销操作需额外申请write_order_write_offs权限作用域。",
+      "verification_steps_zh": [
+        "检查ERP及财务对账系统的集成代码，确保从2027-01版本开始正确将坏账解析为WriteOffSale条目。",
+        "若插件需要主动创建或撤销订单坏账核销，向Shopify提交并配置write_order_write_offs权限申请。",
+        "在测试环境中验证Customer Account API返回的坏账总额（total written-off amount）是否在买家端正常展示。"
+      ],
+      "tags": [
+        "GraphQL API",
+        "财务对账",
+        "订单管理",
+        "权限配置"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "9cfa84c460758bcc",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Polaris 2.1-r.c available to test",
+    "link": "https://shopify.dev/changelog/polaris-2-1-r-c-1",
+    "published_at": "2026-12-11",
+    "summary_raw": "The Polaris 2.1 release candidate brings new picker, field, and table components; adds selection, sorting, filters, and nested rows to the table component; fixes many accessibility and layout bugs; and raises the minimum supported browsers. It's now available to test.",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify发布Polaris 2.1预发布版，新增表格与选择器组件并提升最低浏览器要求",
+      "affected_roles": [
+        "Shopify应用开发者",
+        "Shopify建站/插件服务商",
+        "前端UI工程师"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify推出Polaris 2.1 Release Candidate测试版，提供了新的选择器、字段和表格组件，支持选择、排序、筛选及嵌套行功能。本次更新还修复了多项无障碍和布局缺陷，并提高了最低支持的浏览器版本，可能影响旧版浏览器的兼容性。",
+      "verification_steps_zh": [
+        "在开发与测试环境中安装Polaris 2.1-rc版本，测试新组件的交互与兼容性。",
+        "对照最新提升的最低浏览器版本要求，评估并排查受影响的用户端及浏览器设备。",
+        "运行UI回归测试与无障碍功能测试，确认现有插件或应用界面显示正常。"
+      ],
+      "tags": [
+        "Polaris",
+        "SDK升级",
+        "UI组件库",
+        "前端兼容性"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
     "item_id": "85791157040135ff",
     "source_id": "cloudflare_blog",
     "platform": "Cloudflare",
@@ -111,6 +175,98 @@
       ]
     },
     "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "32c751ba8d54a432",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Read created and updated sources with CollectionUpdatePayload.changes in API version 2027-01",
+    "link": "https://shopify.dev/changelog/read-created-and-updated-sources-with-collectionupdatepayload-changes",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01 in the GraphQL Admin API, the CollectionUpdatePayload.changes field returns the sources that a collectionUpdate mutation created or explicitly updated, along with the inclusion and exclusion conditions created on each source. The change is additive, so existing collectionUpdate calls keep working as before and you don't need to take action. What changed API version 2027-01 adds a nullable changes field to CollectionUpdatePayload . It returns a CollectionChanges object with two lists: createdSources : sources created by the mutation, in sourcesToCreate input order rather than source position . Links to existing shareable sources ( shareableSource ) aren't included. updatedSources : sources listed in sourcesToUpdate , in input order rather than source position . This includes updates that don't add new conditions, such as renaming a source, editing an existing condition in place, or deleting a condition on a source that remains on the collection. If an update empties a source and the collection removes it, that source is omitted from updatedSources . Each entry in both lists is a CollectionSourceChanges object with three fields: source : the created or up...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify GraphQL API 2027-01版新增集合更新源追踪字段",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "商品与系列管理工具开发商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify在GraphQL Admin API 2027-01版本中为CollectionUpdatePayload新增了非破坏性的changes字段。开发者现在可以精准获取collectionUpdate变更中新建或更新的源及其条件，现有API调用不受影响且无需强制调整。",
+      "verification_steps_zh": [
+        "评估现有商品系列管理插件或内部ERP系统是否需要使用changes字段来优化增量更新逻辑。",
+        "如需使用新特性，请在测试环境中将GraphQL API版本切换至2027-01并校验CollectionUpdatePayload数据输出。",
+        "确认生产环境现有collectionUpdate Mutation无报错，保持正常运行。"
+      ],
+      "tags": [
+        "GraphQL API",
+        "API升级",
+        "商品管理"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "3be7a63583507db5",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Add linkedCollections field to CollectionSource in API version 2027-01",
+    "link": "https://shopify.dev/changelog/add-linkedcollections-field-to-collectionsource",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01 in the GraphQL Admin API, the CollectionSource.linkedCollections connection returns the collections that use a collection source. This change is additive, so existing queries keep working and you don't need to take action. What changed API version 2027-01 adds a paginated linkedCollections connection to the CollectionSource interface, inherited by CollectionConditionsSource and CollectionSubCollectionsSource : Results are ordered by collection creation time, oldest first, with collection ID as the tie-breaker. Standard cursor pagination arguments ( first , after , last , before ) are supported. For a CollectionSubCollectionsSource , linkedCollections returns the collections that own the source, not the sub-collections it references. For example, this query lists an app's shareable collection sources along with the collections using each source: query SourcesWithLinkedCollections($appId: ID!) { collectionConditionsSources(appId: $appId, first: 10) { nodes { id title linkedCollections(first: 10) { nodes { id title } pageInfo { hasNextPage endCursor } } } } } This query lets you show merchants which collections will be affected before you update or delete...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 2027-01 API新增linkedCollections字段",
+      "affected_roles": [
+        "Shopify应用开发者",
+        "建站/插件服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify在GraphQL Admin API 2027-01版本中为CollectionSource新增了linkedCollections关联查询字段。本次更新为向后兼容的增量变更，现有查询不会受到影响且无需强制修改。开发者可利用此字段在更新或删除集合源前，向商家展示受影响的商品系列列表。",
+      "verification_steps_zh": [
+        "评估当前应用是否需要升级至2027-01 API版本以集成linkedCollections关联查询",
+        "在测试环境中调用新字段并验证游标分页逻辑与数据准确性",
+        "在应用UI中增加修改或删除集合源前的受影响系列预检提示"
+      ],
+      "tags": [
+        "Shopify",
+        "GraphQL API",
+        "API升级"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "ec330e351818b787",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Export your Store activity log as a CSV file",
+    "link": "https://changelog.shopify.com/posts/export-your-store-activity-log-as-a-csv-file",
+    "published_at": "2026-12-11",
+    "summary_raw": "You can now export the Store activity log to a CSV file, so you can review changes in a spreadsheet, share them with an auditor, or keep your own records. Filter the log to the changes you want, click Export , and Shopify emails you a download link when the file is ready. Each export includes up to 1,000,000 entries, with who made each change, what changed, and when. From Settings > General > Store activity log : Filter the log to the changes you want. If you don't set a date range, the export covers the last 18 months. Click Export , choose CSV for Excel, Numbers, or other spreadsheet programs or Plain CSV file , and then click Export . When the export is ready, Shopify emails you a download link. Larger exports arrive as a ZIP file or as several CSV files. Each row shows when the change happened, who made it, what they did, the resource it affected, and the changed fields with their previous and new values. For sign-in and access entries, such as accessing the store or inviting staff, the export also includes the IP address, user agent, and session ID. Things to know: Anyone who can view the Store activity log can export it. Staff who can view only their own activity export on...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify支持导出店铺活动日志为CSV文件 助力合规审计与风控",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "跨境电商运维与风控团队",
+        "建站与运维服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify上线店铺活动日志导出功能，商家最多可一次性导出100万条近18个月内的操作记录。导出的CSV数据包含变更前后数值对比，登录与访问日志还包含IP地址、User Agent及Session ID。具有日志查看权限的员工均可操作导出，便于内部合规审查及安全排查。",
+      "verification_steps_zh": [
+        "登录Shopify后台进入“Settings > General > Store activity log”，验证导出按钮及筛选功能是否可用。",
+        "配置所需时间范围与操作类型筛选，点击Export并通过邮件下载查看导出的CSV/ZIP日志数据。",
+        "排查具备活动日志查看权限的员工账号列表，根据最小权限原则管控审计数据的导出权限。"
+      ],
+      "tags": [
+        "合规审计",
+        "安全风控",
+        "店铺日志",
+        "后台更新"
+      ]
+    },
+    "analyzer_mode": "gemini"
   },
   {
     "item_id": "7b146eb05d96b6b8",
@@ -226,6 +382,37 @@
       ]
     },
     "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "669df4a220384317",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Introducing Cloud Workload Security: A policy check before cloud changes",
+    "link": "https://blog.cloudflare.com/introducing-cloud-workload-security/",
+    "published_at": "2026-12-10",
+    "summary_raw": "Most tools find cloud misconfigurations after they're live. Cloud Workload Security prevents them, blocking risky AWS, Google Cloud, and Cloudflare API calls before they take effect.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Cloudflare推出云工作负载安全，事前拦截AWS与GCP高风险配置",
+      "affected_roles": [
+        "独立站运维与DevOps团队",
+        "Cloudflare建站服务商",
+        "多云架构技术服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Cloudflare推出Cloud Workload Security功能，从传统事后检测转向事前防御。该功能可在AWS、Google Cloud及Cloudflare API变更生效前进行策略校验，直接拦截高风险的云端配置修改，防止因误操作导致的安全漏洞。",
+      "verification_steps_zh": [
+        "排查团队目前在AWS、Google Cloud及Cloudflare上的云资源部署与API变更流程。",
+        "在Cloudflare控制台中评估并开启Cloud Workload Security策略检查功能。",
+        "在测试环境中模拟部署高风险变更，验证策略拦截与告警机制是否正常运行。"
+      ],
+      "tags": [
+        "安全风控",
+        "多云安全",
+        "云配置合规"
+      ]
+    },
+    "analyzer_mode": "gemini"
   },
   {
     "item_id": "5890e15d20e980e1",
@@ -756,6 +943,36 @@
     "analyzer_mode": "curated"
   },
   {
+    "item_id": "acffd5ff40519e85",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "Join the WordPress 7.2 Release Celebration Livestream",
+    "link": "https://wordpress.org/news/2026/11/7-2-release-celebration/",
+    "published_at": "2026-11-23",
+    "summary_raw": "On December 8, 2026, at 16:00 UTC, contributors to WordPress 7.2 will livestream the release, and you’re invited. Expect demos of what’s new and time to hear from the contributors themselves. Anyone can watch and ask questions. WordPress 7.2 will introduce Ipsum, a new default theme, and a new way to discover posts with /random […]",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WordPress 7.2发布直播将于12月8日举行，展示新主题及功能",
+      "affected_roles": [
+        "WordPress独立站卖家",
+        "WooCommerce建站服务商",
+        "WordPress开发者与插件服务商"
+      ],
+      "deadline": "2026-12-08 16:00 UTC",
+      "impact_summary_zh": "WordPress官方将于2026年12月8日16:00 UTC举行7.2版本发布庆祝直播。新版本将推出全新默认主题Ipsum及/random随机文章探索功能。团队可借此机会提前了解新版本特性与演示内容。",
+      "verification_steps_zh": [
+        "关注官方发布文章并在日历中添加2026年12月8日16:00 UTC的直播日程。",
+        "提前在测试环境中规划针对WordPress 7.2新特性及新默认主题Ipsum的兼容性测试。"
+      ],
+      "tags": [
+        "版本更新",
+        "官方直播",
+        "WordPress 7.2"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
     "item_id": "e152295b9db4fa92",
     "source_id": "paypal_status",
     "platform": "PayPal",
@@ -839,6 +1056,37 @@
       ]
     },
     "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "65b25c49ca926868",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Initial Notification: PayPal Live Site Maintenance (PP-LIVE-110458)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110458",
+    "published_at": "2026-11-05",
+    "summary_raw": "Initial Notification: On Wednesday November 4th PayPal's Venmo brand will be performing routine maintenance activity. There is a possibility some users could experience service interruption for up to 60 seconds during the maintenance period. Impact Window: Thursday November 5th at 9:00am to 9:30am GMT. Oct 30, 00:33 UTC",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "PayPal旗下Venmo系统例行维护通知：部分用户或面临至多60秒服务中断",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "建站/插件服务商",
+        "跨境收单与财务"
+      ],
+      "deadline": "2026年11月5日 09:00 - 09:30 GMT",
+      "impact_summary_zh": "PayPal旗下Venmo品牌计划于GMT时间11月5日09:00至09:30进行例行系统维护。维护期间，部分用户在进行Venmo相关支付时可能会遭遇最长60秒的短暂服务中断。独立站卖家及服务商需注意该时段内的支付成功率及交易状态变化。",
+      "verification_steps_zh": [
+        "在11月5日 09:00-09:30 GMT维护窗口期内，密切监控Venmo支付渠道的实时交易成功率。",
+        "排查系统在遭遇60秒内短暂服务中断时的自动重试机制与订单异常提示逻辑是否有效。",
+        "若维护期间产生未决或超时订单，及时通过PayPal后台或API进行订单状态确认与对账。"
+      ],
+      "tags": [
+        "系统维护",
+        "Venmo支付",
+        "结账与支付"
+      ]
+    },
+    "analyzer_mode": "gemini"
   },
   {
     "item_id": "f90894508ca39beb",

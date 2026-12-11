@@ -7,6 +7,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import time
 
 from ruleradar.analyzer import analyze_item
 from ruleradar.clients import ClientRegistry
@@ -73,6 +74,8 @@ def cmd_sync(args: argparse.Namespace, root: Path) -> int:
             logger.error("Skipping %s because LLM analysis failed: %s", raw.item_id, exc)
             continue
         newly_analyzed.append(analyzed)
+        if analyzed.analyzer_mode == "gemini" and len(raw_items) > 1:
+            time.sleep(0.8)
 
     if newly_analyzed:
         storage.upsert_items(newly_analyzed)
@@ -147,18 +150,31 @@ def cmd_check_ultra(args: argparse.Namespace, root: Path) -> int:
     try:
         from google import genai
 
-        model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+        primary = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
+        candidates = list(dict.fromkeys([primary, "gemini-3.5-flash", "gemini-2.5-flash"]))
         client = genai.Client(api_key=api_key)
-        interaction = client.interactions.create(
-            model=model,
-            input="Reply OK",
-            store=False,
+        interactions_api = (
+            client.interactions.with_options(max_retries=0)
+            if hasattr(client.interactions, "with_options")
+            else client.interactions
         )
-        print(f"✅ Ultra Developer API 连通成功！模型: {model} | 响应: {(interaction.output_text or '').strip()}")
+        last_exc: Exception | None = None
+        for candidate in candidates:
+            try:
+                interaction = interactions_api.create(
+                    model=candidate,
+                    input="Reply OK",
+                    store=False,
+                    timeout=25.0,
+                )
+                print(f"✅ Ultra Developer API 连通成功！模型: {candidate} | 响应: {(interaction.output_text or '').strip()}")
+                return 0
+            except Exception as exc:
+                last_exc = exc
+        raise last_exc or RuntimeError("No responsive Gemini model")
     except Exception as exc:
         print(f"❌ GEMINI_API_KEY 检测失败: {exc}")
         return 1
-    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

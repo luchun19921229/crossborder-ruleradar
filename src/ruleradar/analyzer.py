@@ -11,6 +11,9 @@ from ruleradar.models import AnalyzedItem, AnalyzerMode, RawFeedItem, RuleImpact
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_FALLBACK_MODELS = ("gemini-3.5-flash", "gemini-2.5-flash")
+
 _CRITICAL_KEYWORDS = (
     "breaking",
     "deprecat",
@@ -144,11 +147,24 @@ def analyze_heuristic(item: RawFeedItem) -> RuleImpactCard:
 
 
 def analyze_with_gemini(item: RawFeedItem, api_key: str, model: str | None = None) -> RuleImpactCard:
-    """Call Gemini Interactions API with Pydantic JSON Schema structured output."""
+    """Call Gemini Interactions API with Pydantic JSON Schema structured output and model fallback."""
     from google import genai
 
-    target_model = model or os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+    primary = (model or os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)).strip() or DEFAULT_GEMINI_MODEL
+    extra_raw = os.getenv("GEMINI_FALLBACK_MODELS", "").strip()
+    fallbacks = (
+        [m.strip() for m in extra_raw.split(",") if m.strip()]
+        if extra_raw
+        else list(DEFAULT_FALLBACK_MODELS)
+    )
+    candidates = list(dict.fromkeys([primary, *fallbacks]))
+
     client = genai.Client(api_key=api_key)
+    interactions_api = (
+        client.interactions.with_options(max_retries=0)
+        if hasattr(client.interactions, "with_options")
+        else client.interactions
+    )
     prompt = (
         "你是服务海外独立站卖家、Shopify/WooCommerce建站服务商与跨境支付团队的首席合规分析师。\n"
         "请基于以下官方一手英文更新，输出严格符合 JSON Schema 的中文风险评估卡片。\n"
@@ -162,10 +178,11 @@ def analyze_with_gemini(item: RawFeedItem, api_key: str, model: str | None = Non
         f"原文链接: {item.link}\n"
         f"原文摘要: {item.summary_raw}\n"
     )
-    for attempt in range(2):
+    last_exc: Exception | None = None
+    for idx, candidate in enumerate(candidates):
         try:
-            interaction = client.interactions.create(
-                model=target_model,
+            interaction = interactions_api.create(
+                model=candidate,
                 input=prompt,
                 response_format={
                     "type": "text",
@@ -173,15 +190,18 @@ def analyze_with_gemini(item: RawFeedItem, api_key: str, model: str | None = Non
                     "schema": RuleImpactCard.model_json_schema(),
                 },
                 store=False,
+                timeout=30.0,
             )
             if not interaction.output_text:
-                raise ValueError("Gemini returned empty output_text")
+                raise ValueError(f"{candidate} returned empty output_text")
             return RuleImpactCard.model_validate_json(interaction.output_text)
-        except Exception:
-            if attempt == 0:
-                time.sleep(1.5)
-                continue
-            raise
+        except Exception as exc:
+            last_exc = exc
+            logger.warning("Model %s failed for %s (%s)", candidate, item.item_id, exc)
+            if idx + 1 < len(candidates):
+                time.sleep(0.5)
+    assert last_exc is not None
+    raise last_exc
 
 
 def analyze_item(
