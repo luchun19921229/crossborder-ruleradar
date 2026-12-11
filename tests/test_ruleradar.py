@@ -334,3 +334,45 @@ def test_live_gig_scorer_and_media_assets() -> None:
     assert "shopify" in matched
     assert "对账" in matched
     assert quote == "¥599"
+
+
+def test_evolution_engine_and_reflection_memory(tmp_path: Path) -> None:
+    import importlib.util
+    import json
+    import sys
+
+    repo_root = Path(__file__).resolve().parent.parent
+    mod_path = repo_root / "scripts" / "evolution_engine.py"
+    spec = importlib.util.spec_from_file_location("evolution_engine", mod_path)
+    assert spec and spec.loader
+    evo = importlib.util.module_from_spec(spec)
+    sys.modules["evolution_engine"] = evo
+    spec.loader.exec_module(evo)
+
+    mem_file = tmp_path / "MEMORY_LESSONS.md"
+    added1 = evo.append_unique_lessons(mem_file, ["保持测试通过再提交", "保持测试通过再提交"], "2026-12-12")
+    assert added1 == 1
+    added2 = evo.append_unique_lessons(mem_file, ["保持测试通过再提交", "只接高确定性急单"], "2026-12-13")
+    assert added2 == 1
+
+    bl_file = tmp_path / "BACKLOG.json"
+    m1 = evo.merge_backlog(
+        bl_file,
+        [{"id": "t1", "title": "Fix filter", "risk_level": "safe_local", "rationale": "better leads"}],
+        "2026-12-12",
+    )
+    assert m1 == 1
+    m2 = evo.merge_backlog(
+        bl_file,
+        [
+            {"id": "t1", "title": "Duplicate", "risk_level": "safe_local", "rationale": "skip"},
+            {"id": "t2", "title": "Need key", "risk_level": "needs_human", "rationale": "human"},
+        ],
+        "2026-12-13",
+    )
+    assert m2 == 1
+    loaded = json.loads(bl_file.read_text(encoding="utf-8"))
+    assert len(loaded) == 2
+
+    assert (repo_root / "reflections" / "MEMORY_LESSONS.md").exists()
+    assert (repo_root / "reflections" / "NEXT_ITERATION_BACKLOG.json").exists()

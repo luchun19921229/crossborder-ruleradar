@@ -6,6 +6,7 @@ import argparse
 from datetime import datetime, timezone
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -95,7 +96,45 @@ def _check_assets() -> tuple[bool, list[str]]:
     return len(missing) == 0, missing
 
 
+def _load_dotenv_safe(env_path: Path) -> None:
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ and val:
+            os.environ[key] = val
+
+
+def _maybe_auto_sync(new_alerts_count: int) -> bool:
+    """When GEMINI_API_KEY is set and new official changes appear, sync & rebuild dist/."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key or new_alerts_count == 0:
+        return False
+    cmd = [sys.executable, "-m", "ruleradar.cli", "sync", "--limit-per-source", "4"]
+    if os.getenv("ENABLE_AUTO_NOTIFY", "").strip() == "1":
+        cmd.append("--notify")
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    return proc.returncode == 0
+
+
+def _refresh_telemetry() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "evolution_engine", ROOT / "scripts" / "evolution_engine.py"
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["evolution_engine"] = mod
+    spec.loader.exec_module(mod)
+    mod.build_daily_telemetry(ROOT)
+
+
 def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
+    _load_dotenv_safe(ROOT / ".env")
     TRIAL_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
 
@@ -105,6 +144,7 @@ def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
             json.dumps(new_alerts, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+    auto_synced = _maybe_auto_sync(len(new_alerts))
 
     gigs_total, gigs_matched = _run_gig_scout()
     tests_ok, test_summary = _run_pytest()
@@ -140,16 +180,18 @@ def run_heartbeat(label: str = "Scheduled-Heartbeat") -> dict:
         )
 
     row = (
-        f"| {ts} | {label} | {feeds_ok}/{feeds_total} | {avg_ms} ms | {len(new_alerts)} 条 | "
+        f"| {ts} | {label} | {feeds_ok}/{feeds_total} | {avg_ms} ms | {len(new_alerts)} 条{'(已自动同步)' if auto_synced else ''} | "
         f"{gigs_matched}/{gigs_total} | {'✅ PASS' if tests_ok else '❌ FAIL'} ({test_summary}) | "
         f"{'✅ 完整' if assets_ok else '❌ 缺 ' + ','.join(missing_assets)} |\n"
     )
     with LOG_MD.open("a", encoding="utf-8") as f:
         f.write(row)
 
+    _refresh_telemetry()
+
     print(
         f"[{label}] feeds={feeds_ok}/{feeds_total} ({avg_ms}ms) | new_alerts={len(new_alerts)} | "
-        f"gigs={gigs_matched}/{gigs_total} | pytest={'PASS' if tests_ok else 'FAIL'} | assets={'OK' if assets_ok else 'MISSING'}"
+        f"auto_synced={auto_synced} | gigs={gigs_matched}/{gigs_total} | pytest={'PASS' if tests_ok else 'FAIL'} | assets={'OK' if assets_ok else 'MISSING'}"
     )
     return record
 

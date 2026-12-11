@@ -12,5 +12,19 @@
     "test_summary": "8 passed in 0.05s",
     "assets_ok": true,
     "missing_assets": []
+  },
+  {
+    "timestamp": "2026-12-12 00:52:09 CST",
+    "label": "Autopilot-Baseline",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 1194,
+    "new_alerts_count": 0,
+    "gigs_total": 13,
+    "gigs_matched": 10,
+    "tests_ok": true,
+    "test_summary": "9 passed in 0.05s",
+    "assets_ok": true,
+    "missing_assets": []
   }
 ]

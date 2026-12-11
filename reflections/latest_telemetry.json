@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-12-12 00:52:21 CST",
+  "heartbeat_runs": 2,
+  "uptime_pct": 100.0,
+  "latest_heartbeat": {
+    "timestamp": "2026-12-12 00:52:09 CST",
+    "label": "Autopilot-Baseline",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 1194,
+    "new_alerts_count": 0,
+    "gigs_total": 13,
+    "gigs_matched": 10,
+    "tests_ok": true,
+    "test_summary": "9 passed in 0.05s",
+    "assets_ok": true,
+    "missing_assets": []
+  },
+  "revenue": {
+    "monthly_cost_cny": 1450.0,
+    "total_paid_cny": 0,
+    "remaining_to_break_even_cny": 1450.0,
+    "recovery_pct": 0.0,
+    "total_orders": 0,
+    "active_count": 0,
+    "expiring_within_3d": []
+  },
+  "live_gigs_count": 13,
+  "live_gigs_top5": [
+    {
+      "id": "1263184",
+      "title": "「长期采购」Agent RL 环境（私有代码库 / three.js / 终端任务等，团队及个人均可）",
+      "score": 28,
+      "quote": "¥599"
+    },
+    {
+      "id": "1263989",
+      "title": "[北京][头部量化私募] C++ 系统工程师 & 数据架构师",
+      "score": 27,
+      "quote": "¥599"
+    },
+    {
+      "id": "1263993",
+      "title": "[项目外包] 寻找专业 GIS 团队｜海洋渔业大数据与海陆一体化平台",
+      "score": 26,
+      "quote": "¥299"
+    },
+    {
+      "id": "1263873",
+      "title": "高级 Flutter 开发工程师/高级后端开发工程师（Golang / Rust）/",
+      "score": 19,
+      "quote": "¥99-¥199"
+    },
+    {
+      "id": "1263910",
+      "title": "滴滴国际化现金贷团队组内急招直推，求研发简历",
+      "score": 10,
+      "quote": "¥399"
+    }
+  ],
+  "new_alerts_pending_count": 0,
+  "readiness": {
+    "has_gemini_key": false,
+    "has_auto_notify_enabled": false,
+    "has_real_wechat": false,
+    "has_qr_png": false,
+    "has_git_remote": false
+  }
+}
