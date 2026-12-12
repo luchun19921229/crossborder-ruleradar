@@ -82,5 +82,37 @@
       "真实微信号",
       "dist/qr-pay.png"
     ]
+  },
+  {
+    "timestamp": "2026-12-12 08:07:17 CST",
+    "label": "QR-Asset-Verify",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 941,
+    "new_alerts_pending": 0,
+    "auto_synced": true,
+    "v2ex_ok": true,
+    "qualified_gigs_count": 0,
+    "assets_ok": true,
+    "missing_assets": [],
+    "commercial_ready": false,
+    "commercial_missing": [
+      "真实微信号"
+    ]
+  },
+  {
+    "timestamp": "2026-12-12 08:11:26 CST",
+    "label": "Commercial-Ready-Verify",
+    "feeds_ok": 9,
+    "feeds_total": 9,
+    "avg_latency_ms": 971,
+    "new_alerts_pending": 0,
+    "auto_synced": false,
+    "v2ex_ok": true,
+    "qualified_gigs_count": 0,
+    "assets_ok": true,
+    "missing_assets": [],
+    "commercial_ready": true,
+    "commercial_missing": []
   }
 ]

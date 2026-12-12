@@ -29,6 +29,70 @@
     "analyzer_mode": "curated"
   },
   {
+    "item_id": "0235861bdc2b5090",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "App security updates: Patch your ID token validation",
+    "link": "https://shopify.dev/changelog/app-security-updates-patch-your-id-token-validation",
+    "published_at": "2026-12-11",
+    "summary_raw": "Keep up the app security momentum. We’re just three weeks out from the January 1, 2027 deadlines that need attention from public app builders, plus a library update we recommend making today, new protections for custom apps, and app ownership transfers. Action required Update your ID token validation. We’ve released patched versions of seven Shopify app libraries. These are security updates for an ID token validation issue. The affected libraries didn’t fully verify that a token was issued for the expected app surface. If you use an affected library, or validate Shopify Admin ID tokens yourself, update and redeploy as soon as possible. Read the full guidance Protected customer data access for custom apps. Custom apps need to enable access to protected customer data in the Dev Dashboard. Access must be re-enabled after 60 days of no use. To limit the impact of a compromised token, enable only the levels and fields your app needs. Read the changelog January 1, 2027 deadlines for public apps: Apps that don’t meet these requirements will be delisted from the Shopify App Store and blocked from new installs. Declare your app’s network access Move to expiring access tokens Public apps...",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Shopify发布应用安全补丁：须升级ID Token验证库并完成合规改造",
+      "affected_roles": [
+        "Shopify应用开发者",
+        "建站与插件服务商",
+        "跨境系统集成商"
+      ],
+      "deadline": "2027年1月1日（安全补丁需立即生效）",
+      "impact_summary_zh": "Shopify官方发布的7个应用库存在ID Token校验缺陷，未完整验证Token签发来源，开发者需立即升级并重新部署应用。同时，定制应用访问客户受保护数据需在开发者后台申请且60天未用将失效。此外公开应用须在2027年1月1日前完成网络访问声明及过期令牌迁移，逾期将面临下架与禁装风险。",
+      "verification_steps_zh": [
+        "排查应用依赖的Shopify SDK库及自定义ID Token验证逻辑，更新至最新安全补丁版本并重新发布部署。",
+        "登录Dev Dashboard检查定制应用权限，配置最小化受保护客户数据字段，并对60天未使用的权限建立重新启用机制。",
+        "评估公开应用的网络访问声明及可过期访问令牌（Expiring Access Tokens）迁移进度，确保在2027年1月1日截止日前完成合规改造。"
+      ],
+      "tags": [
+        "安全风控",
+        "SDK升级",
+        "合规治理",
+        "Shopify应用"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "c07108e365622310",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Public apps without an IP allowlist will be uninstalled",
+    "link": "https://shopify.dev/changelog/public-apps-without-an-ip-allowlist-will-be-uninstalled",
+    "published_at": "2026-12-11",
+    "summary_raw": "Public apps that aren't enforcing an IP allowlist have been delisted from the Shopify App Store and blocked from new installs since November 20, 2026. These apps will now be uninstalled from all merchant stores and permanently removed from the Shopify App Store unless they turn on IP allowlist enforcement. Turn on enforcement by December 14, 2026 at 11:59 PM ET to avoid merchant notifications. If an app still isn't enforcing an IP allowlist after that: December 15, 2026: We'll notify merchants who have the app installed that it will be removed from their store in 30 days. January 15, 2027: We'll revoke the app's API access, uninstall it from all merchant stores, and permanently remove it from the Shopify App Store. If you turn on enforcement between December 15, 2026 and January 14, 2027 at 11:59 PM ET , your app stays installed and we'll remove the notice from merchants' Shopify admin. Some merchants may have already uninstalled your app after seeing the notice. What apps are affected Public apps published on the Shopify App Store that aren't enforcing an IP allowlist. What to do Find affected apps. In the Dev Dashboard, go to your Apps list and filter by Alerts: IP allowlist r...",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Shopify公开发布应用未配置IP白名单将遭全网强制卸载与永久下架",
+      "affected_roles": [
+        "Shopify插件开发者",
+        "建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "2026-12-14 23:59 ET（避免商户预警）/ 2027-01-15（最终强制卸载）",
+      "impact_summary_zh": "未开启IP白名单强制校验的公开应用已在应用商店下架且禁止新安装。开发者若未在2026年12月14日前启用白名单，系统将于12月15日向商户发出30天后移除应用的警告。至2027年1月15日，违规应用的API访问权限将被撤销，并从所有商户店铺强制卸载且永久删除。",
+      "verification_steps_zh": [
+        "登录Shopify Dev Dashboard并在Apps列表中通过Alerts: IP allowlist筛选受影响的应用。",
+        "确认应用后端服务器静态出口IP地址，并在应用配置面板中开启IP白名单强制校验。",
+        "在2026年12月14日前完成配置以规避商户预警，或最晚于2027年1月14日前补齐配置避免1月15日被强制卸载。"
+      ],
+      "tags": [
+        "安全风控",
+        "插件合规",
+        "API权限",
+        "应用治理"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
     "item_id": "e93dca4f93199f26",
     "source_id": "shopify_dev",
     "platform": "Shopify",
@@ -264,6 +328,36 @@
         "安全风控",
         "店铺日志",
         "后台更新"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "2c380c8f80538cf6",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Metric cards have a new look and a new way to open reports",
+    "link": "https://changelog.shopify.com/posts/metric-cards-have-a-new-look-and-a-new-way-to-open-reports",
+    "published_at": "2026-12-11",
+    "summary_raw": "Metric cards in the Shopify admin now match the admin's new look , with larger numbers and lighter titles. You'll see them on the Analytics overview dashboard, in Live View, on the Finances summary, and on pages like Orders and Products. There's nothing to set up. Open reports from the View report icon. On the Analytics overview dashboard and in Live View, hover over a card, then click the View report icon in its header. Clicking anywhere else on the card no longer opens the report. On touch screens, the icon always shows. Metric cards on pages like Orders and Products still open their report when you click anywhere on the card. Shortened values. Compact cards show values of 10,000 or more in a shortened form, such as 13.1K. On desktop, hover over a value to see it in full. More space on dashboards. Cards have wider gaps and are taller, so you might scroll a little more. Saved layouts keep their positions. When you customize a dashboard, drag a card by its header to move it. Learn more about using the Analytics overview dashboard in the Shopify Help Center.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify后台指标卡片UI与交互更新：需点击专用图标跳转报表",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "跨境运营与数据分析人员"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify管理后台指标卡片进行了视觉与交互升级，数值达到或超过10,000时将自动采用缩写展示（如13.1K），桌面端悬停可查看完整数值。在数据分析总览面板与实时视图中，点击卡片任意空白处不再触发报表跳转，需悬停并点击标题栏中的“查看报表”图标。",
+      "verification_steps_zh": [
+        "登录Shopify后台进入“数据分析”总览与“实时视图”，确认数据缩写显示及桌面端悬停查看完整数值功能。",
+        "测试通过点击卡片标题栏右侧的“查看报表”图标进行报表跳转，并同步告知内部运营团队新的交互逻辑。",
+        "如需自定义数据分析仪表盘，在编辑状态下通过拖拽卡片标题栏重新调整排版位置。"
+      ],
+      "tags": [
+        "Shopify后台",
+        "数据分析",
+        "UI更新"
       ]
     },
     "analyzer_mode": "gemini"

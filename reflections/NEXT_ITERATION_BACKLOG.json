@@ -19,7 +19,7 @@
     "id": "human_inject_keys_and_qr",
     "title": "老板配置 GEMINI_API_KEY、config.json 真实微信号与 dist/qr-pay.png",
     "risk_level": "needs_human",
-    "status": "pending",
+    "status": "done",
     "rationale": "外部账号凭据与个人收款码必须由老板人工确认并注入，解除真推送与收款最后一米阻塞。",
     "created_at": "2026-12-12"
   }

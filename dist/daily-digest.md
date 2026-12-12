@@ -1,6 +1,6 @@
 # RuleRadar 出海合规哨兵 · 每日平台规则变更影响清单 (2026-12-12)
 
-> 本期共监控 **9** 个海外官方一手更新源，收录 **39** 条最新变更：🔴 紧急必改 **4** 条 · 🟡 重点关注 **11** 条 · 🔵 常规动态 **24** 条
+> 本期共监控 **9** 个海外官方一手更新源，收录 **42** 条最新变更：🔴 紧急必改 **6** 条 · 🟡 重点关注 **11** 条 · 🔵 常规动态 **25** 条
 
 ## 🔴 紧急必改 (Critical — 涉及废弃/安全/强制迁移)
 
@@ -15,7 +15,29 @@
   3. 关注浏览器 Canary/Beta 兼容提示，提前在测试域名验证后量子 TLS 握手。
 - **官方出处**：https://blog.cloudflare.com/pq-your-domain/
 
-### 2. [WooCommerce] WooCommerce 紧急安全补丁：9.8.7–11.3.1 全系受影响
+### 2. [Shopify] Shopify发布应用安全补丁：须升级ID Token验证库并完成合规改造
+- **原文标题**：App security updates: Patch your ID token validation（发布日期：2026-12-11）
+- **受影响角色**：Shopify应用开发者 / 建站与插件服务商 / 跨境系统集成商
+- **关键时间/截止**：`2027年1月1日（安全补丁需立即生效）` | **标签**：安全风控 · SDK升级 · 合规治理 · Shopify应用
+- **影响研判**：Shopify官方发布的7个应用库存在ID Token校验缺陷，未完整验证Token签发来源，开发者需立即升级并重新部署应用。同时，定制应用访问客户受保护数据需在开发者后台申请且60天未用将失效。此外公开应用须在2027年1月1日前完成网络访问声明及过期令牌迁移，逾期将面临下架与禁装风险。
+- **三步验证清单**：
+  1. 排查应用依赖的Shopify SDK库及自定义ID Token验证逻辑，更新至最新安全补丁版本并重新发布部署。
+  2. 登录Dev Dashboard检查定制应用权限，配置最小化受保护客户数据字段，并对60天未使用的权限建立重新启用机制。
+  3. 评估公开应用的网络访问声明及可过期访问令牌（Expiring Access Tokens）迁移进度，确保在2027年1月1日截止日前完成合规改造。
+- **官方出处**：https://shopify.dev/changelog/app-security-updates-patch-your-id-token-validation
+
+### 3. [Shopify] Shopify公开发布应用未配置IP白名单将遭全网强制卸载与永久下架
+- **原文标题**：Public apps without an IP allowlist will be uninstalled（发布日期：2026-12-11）
+- **受影响角色**：Shopify插件开发者 / 建站/插件服务商 / Shopify独立站卖家
+- **关键时间/截止**：`2026-12-14 23:59 ET（避免商户预警）/ 2027-01-15（最终强制卸载）` | **标签**：安全风控 · 插件合规 · API权限 · 应用治理
+- **影响研判**：未开启IP白名单强制校验的公开应用已在应用商店下架且禁止新安装。开发者若未在2026年12月14日前启用白名单，系统将于12月15日向商户发出30天后移除应用的警告。至2027年1月15日，违规应用的API访问权限将被撤销，并从所有商户店铺强制卸载且永久删除。
+- **三步验证清单**：
+  1. 登录Shopify Dev Dashboard并在Apps列表中通过Alerts: IP allowlist筛选受影响的应用。
+  2. 确认应用后端服务器静态出口IP地址，并在应用配置面板中开启IP白名单强制校验。
+  3. 在2026年12月14日前完成配置以规避商户预警，或最晚于2027年1月14日前补齐配置避免1月15日被强制卸载。
+- **官方出处**：https://shopify.dev/changelog/public-apps-without-an-ip-allowlist-will-be-uninstalled
+
+### 4. [WooCommerce] WooCommerce 紧急安全补丁：9.8.7–11.3.1 全系受影响
 - **原文标题**：Security update for WooCommerce 9.8.7–11.3.1（发布日期：2026-12-10）
 - **受影响角色**：WooCommerce独立站卖家 / WordPress技术运维
 - **关键时间/截止**：`立即升级（已发布 11.3.2 修复版）` | **标签**：安全与权限 · 紧急补丁
@@ -26,7 +48,7 @@
   3. 升级后走通加购、结账、支付回调全流程，确认与主题及缓存插件无冲突。
 - **官方出处**：https://developer.woocommerce.com/2026/12/10/security-update-for-woocommerce-9-8-7-11-3-1/
 
-### 3. [Shopify] Shopify 订单新增「部分余额豁免」，ERP 财务对账逻辑须核查
+### 5. [Shopify] Shopify 订单新增「部分余额豁免」，ERP 财务对账逻辑须核查
 - **原文标题**：Waive part of an order balance（发布日期：2026-12-09）
 - **受影响角色**：Shopify独立站卖家 / 跨境收单与财务 / Shopify建站/插件服务商
 - **关键时间/截止**：`已上线生效（2026-12-09 起）` | **标签**：结账与支付 · 财务对账 · ERP适配
@@ -37,7 +59,7 @@
   3. 在测试订单模拟一次「部分豁免 + 部分退款」，核对下游财务系统入账是否正确平账。
 - **官方出处**：https://changelog.shopify.com/posts/waive-part-of-an-order-balance
 
-### 4. [WooCommerce] WooCommerce 11.4/11.5 区块初始化 Hook 时序变更预警
+### 6. [WooCommerce] WooCommerce 11.4/11.5 区块初始化 Hook 时序变更预警
 - **原文标题**：Changes to block integration hook timing in WooCommerce 11.4（发布日期：2026-12-03）
 - **受影响角色**：WooCommerce独立站卖家 / WordPress技术运维
 - **关键时间/截止**：`升级 WooCommerce 11.4 前必查` | **标签**：API变更/废弃 · 结账与支付
@@ -235,7 +257,18 @@
   3. 排查具备活动日志查看权限的员工账号列表，根据最小权限原则管控审计数据的导出权限。
 - **官方出处**：https://changelog.shopify.com/posts/export-your-store-activity-log-as-a-csv-file
 
-### 7. [Cloudflare] Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）
+### 7. [Shopify] Shopify后台指标卡片UI与交互更新：需点击专用图标跳转报表
+- **原文标题**：Metric cards have a new look and a new way to open reports（发布日期：2026-12-11）
+- **受影响角色**：Shopify独立站卖家 / 跨境运营与数据分析人员
+- **关键时间/截止**：`立即生效 / 持续关注` | **标签**：Shopify后台 · 数据分析 · UI更新
+- **影响研判**：Shopify管理后台指标卡片进行了视觉与交互升级，数值达到或超过10,000时将自动采用缩写展示（如13.1K），桌面端悬停可查看完整数值。在数据分析总览面板与实时视图中，点击卡片任意空白处不再触发报表跳转，需悬停并点击标题栏中的“查看报表”图标。
+- **三步验证清单**：
+  1. 登录Shopify后台进入“数据分析”总览与“实时视图”，确认数据缩写显示及桌面端悬停查看完整数值功能。
+  2. 测试通过点击卡片标题栏右侧的“查看报表”图标进行报表跳转，并同步告知内部运营团队新的交互逻辑。
+  3. 如需自定义数据分析仪表盘，在编辑状态下通过拖拽卡片标题栏重新调整排版位置。
+- **官方出处**：https://changelog.shopify.com/posts/metric-cards-have-a-new-look-and-a-new-way-to-open-reports
+
+### 8. [Cloudflare] Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）
 - **原文标题**：What we learned from scaling Git to 40 million repos in 3 months（发布日期：2026-12-10）
 - **受影响角色**：独立站技术开发 / 跨境站点安全与运维
 - **关键时间/截止**：`已正式开放 (GA)` | **标签**：开发工具 · 基础设施
@@ -244,7 +277,7 @@
   1. 重度使用 Cloudflare Workers/Pages 部署独立站边缘工具的团队可评估其免费托管额度。
 - **官方出处**：https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/
 
-### 8. [Cloudflare] Cloudflare推出云工作负载安全，事前拦截AWS与GCP高风险配置
+### 9. [Cloudflare] Cloudflare推出云工作负载安全，事前拦截AWS与GCP高风险配置
 - **原文标题**：Introducing Cloud Workload Security: A policy check before cloud changes（发布日期：2026-12-10）
 - **受影响角色**：独立站运维与DevOps团队 / Cloudflare建站服务商 / 多云架构技术服务商
 - **关键时间/截止**：`立即生效 / 持续关注` | **标签**：安全风控 · 多云安全 · 云配置合规
@@ -255,7 +288,7 @@
   3. 在测试环境中模拟部署高风险变更，验证策略拦截与告警机制是否正常运行。
 - **官方出处**：https://blog.cloudflare.com/introducing-cloud-workload-security/
 
-### 9. [Shopify] Shopify 订单明细新增下单时退货承诺快照字段
+### 10. [Shopify] Shopify 订单明细新增下单时退货承诺快照字段
 - **原文标题**：`LineItem` now includes `returnPromises`（发布日期：2026-12-10）
 - **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
 - **关键时间/截止**：`GraphQL Admin API 2027-01 起生效` | **标签**：SDK/接口更新 · 售后与订单
@@ -266,7 +299,7 @@
   3. 评估在客服与 RMA 售后页面中直接读取下单快照替代全局硬编码退货规则。
 - **官方出处**：https://shopify.dev/changelog/lineitem-now-includes-returnpromises
 
-### 10. [Shopify] Shopify 商品专辑排序接口单次上限扩至 1,000 个 SKU
+### 11. [Shopify] Shopify 商品专辑排序接口单次上限扩至 1,000 个 SKU
 - **原文标题**：Declarative collection reorders with operation in API version 2027-01（发布日期：2026-12-10）
 - **受影响角色**：Shopify建站/插件服务商 / Shopify独立站卖家
 - **关键时间/截止**：`API 2027-01 起生效（旧参数兼容）` | **标签**：SDK/接口更新 · 店铺运营效率
@@ -276,7 +309,7 @@
   2. 确认重排任务中不会同时传入 moves 与冲突的索引下标。
 - **官方出处**：https://shopify.dev/changelog/declarative-collection-reorders-with-operation
 
-### 11. [Stripe] Stripe 扩展 AI 代理财务与税号配置授权能力
+### 12. [Stripe] Stripe 扩展 AI 代理财务与税号配置授权能力
 - **原文标题**：Launch and grow your business faster with Stripe in Claude Duet（发布日期：2026-12-10）
 - **受影响角色**：跨境收单与财务 / 独立站技术开发
 - **关键时间/截止**：`立即生效 / 持续关注` | **标签**：结账与支付 · 税务合规
@@ -286,7 +319,7 @@
   2. 对财务与税务配置类接口坚持使用最小权限原则（Restricted Keys）并保留操作审计日志。
 - **官方出处**：https://stripe.com/blog/launch-and-grow-your-business-faster-with-stripe-in-claude-duet
 
-### 12. [Stripe] Stripe 发布全球增长最快百强 AI 企业收款与订阅模式洞察
+### 13. [Stripe] Stripe 发布全球增长最快百强 AI 企业收款与订阅模式洞察
 - **原文标题**：Inside the 100 fastest-growing AI companies on Stripe: Insights from our data（发布日期：2026-12-10）
 - **受影响角色**：独立站技术开发 / 跨境收单与财务
 - **关键时间/截止**：`行业基准参考` | **标签**：结账与支付 · 商业基准
@@ -296,7 +329,7 @@
   2. 关注 Stripe Billing 用量计费与防流失挽回（Smart Retries）配置。
 - **官方出处**：https://stripe.com/blog/inside-the-100-fastest-growing-ai-companies-on-stripe-insights-from-our-data
 
-### 13. [Shopify] Shopify 数据分析新增「未触发浏览器追踪」会话统计维度
+### 14. [Shopify] Shopify 数据分析新增「未触发浏览器追踪」会话统计维度
 - **原文标题**：Analytics can now count sessions that browser tracking misses（发布日期：2026-12-08）
 - **受影响角色**：Shopify独立站卖家 / 独立站投放与运营
 - **关键时间/截止**：`2026-12-08 起上线（可回溯至 2026-09-21）` | **标签**：数据分析 · 广告归因
@@ -306,7 +339,7 @@
   2. 分析广告着陆页加载过慢导致的 Not detected 占比，优化首屏速度以防 Pixel 漏报。
 - **官方出处**：https://changelog.shopify.com/posts/analytics-can-now-count-sessions-that-browser-tracking-misses
 
-### 14. [Stripe] Stripe × OpenRouter 发布 2026 AI 经济与 Token 成本趋势报告
+### 15. [Stripe] Stripe × OpenRouter 发布 2026 AI 经济与 Token 成本趋势报告
 - **原文标题**：What 3.13 quadrillion tokens processed on OpenRouter show about the AI economy in 2026（发布日期：2026-12-08）
 - **受影响角色**：独立站技术开发 / 跨境收单与财务
 - **关键时间/截止**：`行业趋势参考` | **标签**：成本优化 · 商业基准
@@ -316,7 +349,7 @@
   2. 评估将高并发简单任务路由至高性价比轻量模型以降低单客成本。
 - **官方出处**：https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026
 
-### 15. [Shopify] Shopify App SDK 会话存储包 SQLite 8.0.6 维护更新
+### 16. [Shopify] Shopify App SDK 会话存储包 SQLite 8.0.6 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-sqlite@8.0.6（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -326,7 +359,7 @@
   2. 在 CI 跑通常规依赖小版本升级测试。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-sqlite%408.0.6
 
-### 16. [Shopify] Shopify App SDK 会话存储包 Redis 8.0.6 维护更新
+### 17. [Shopify] Shopify App SDK 会话存储包 Redis 8.0.6 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-redis@8.0.6（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -336,7 +369,7 @@
   2. 常规迭代窗口合并升级并在测试店验证 OAuth 登录态持久化。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-redis%408.0.6
 
-### 17. [Shopify] Shopify App SDK 会话存储包 Prisma 11.0.6 维护更新
+### 18. [Shopify] Shopify App SDK 会话存储包 Prisma 11.0.6 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-prisma@11.0.6（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -346,7 +379,7 @@
   2. 在预发布环境验证应用安装授权（OAuth）流程。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-prisma%4011.0.6
 
-### 18. [Shopify] Shopify App SDK 会话存储包 PostgreSQL 9.0.2 维护更新
+### 19. [Shopify] Shopify App SDK 会话存储包 PostgreSQL 9.0.2 维护更新
 - **原文标题**：@shopify/shopify-app-session-storage-postgresql@9.0.2（发布日期：2026-12-04）
 - **受影响角色**：Shopify建站/插件服务商
 - **关键时间/截止**：`常规版本跟随` | **标签**：SDK/接口更新
@@ -356,7 +389,7 @@
   2. 确认数据库连接池在并发 Webhook 场景下无异常报错。
 - **官方出处**：https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-postgresql%409.0.2
 
-### 19. [WooCommerce] WooCommerce 推出 WordPress Studio 本地极速蓝图环境
+### 20. [WooCommerce] WooCommerce 推出 WordPress Studio 本地极速蓝图环境
 - **原文标题**：Simplifying local WooCommerce development with WordPress Studio（发布日期：2026-12-03）
 - **受影响角色**：WordPress技术运维 / WooCommerce独立站卖家
 - **关键时间/截止**：`立即生效 / 工具效率提升` | **标签**：开发工具 · 运维效率
@@ -366,7 +399,7 @@
   2. 将本次 11.3.2 安全升级与 11.4 区块测试优先放入 Studio 蓝图环境验证。
 - **官方出处**：https://developer.woocommerce.com/2026/12/03/local-woocommerce-wordpress-studio/
 
-### 20. [WordPress] WordPress 7.2 RC4 候选版归档（严禁用于生产站）
+### 21. [WordPress] WordPress 7.2 RC4 候选版归档（严禁用于生产站）
 - **原文标题**：WordPress 7.2 Release Candidate 4（发布日期：2026-12-01）
 - **受影响角色**：WordPress技术运维
 - **关键时间/截止**：`仅限测试环境` | **标签**：测试版本
@@ -375,7 +408,7 @@
   1. 核查测试环境是否误留 Beta Tester 插件开启状态，正式站必须锁定稳定发布通道。
 - **官方出处**：https://wordpress.org/news/2026/12/wordpress-7-2-release-candidate-4/
 
-### 21. [WordPress] WordPress 7.2 RC3 候选版归档（仅限沙盒评估）
+### 22. [WordPress] WordPress 7.2 RC3 候选版归档（仅限沙盒评估）
 - **原文标题**：WordPress 7.2 Release Candidate 3（发布日期：2026-11-24）
 - **受影响角色**：WordPress技术运维
 - **关键时间/截止**：`仅限测试环境` | **标签**：测试版本
@@ -384,7 +417,7 @@
   1. 生产站点请勿拉取 RC 测试包，统一在预发布环境比对正式版差异。
 - **官方出处**：https://wordpress.org/news/2026/11/wordpress-7-2-release-candidate-3/
 
-### 22. [WordPress] WordPress 7.2发布直播将于12月8日举行，展示新主题及功能
+### 23. [WordPress] WordPress 7.2发布直播将于12月8日举行，展示新主题及功能
 - **原文标题**：Join the WordPress 7.2 Release Celebration Livestream（发布日期：2026-11-23）
 - **受影响角色**：WordPress独立站卖家 / WooCommerce建站服务商 / WordPress开发者与插件服务商
 - **关键时间/截止**：`2026-12-08 16:00 UTC` | **标签**：版本更新 · 官方直播 · WordPress 7.2
@@ -394,7 +427,7 @@
   2. 提前在测试环境中规划针对WordPress 7.2新特性及新默认主题Ipsum的兼容性测试。
 - **官方出处**：https://wordpress.org/news/2026/11/7-2-release-celebration/
 
-### 23. [PayPal] PayPal旗下Venmo系统例行维护通知：部分用户或面临至多60秒服务中断
+### 24. [PayPal] PayPal旗下Venmo系统例行维护通知：部分用户或面临至多60秒服务中断
 - **原文标题**：Initial Notification: PayPal Live Site Maintenance (PP-LIVE-110458)（发布日期：2026-11-05）
 - **受影响角色**：Shopify独立站卖家 / 建站/插件服务商 / 跨境收单与财务
 - **关键时间/截止**：`2026年11月5日 09:00 - 09:30 GMT` | **标签**：系统维护 · Venmo支付 · 结账与支付
@@ -405,7 +438,7 @@
   3. 若维护期间产生未决或超时订单，及时通过PayPal后台或API进行订单状态确认与对账。
 - **官方出处**：https://www.paypal-status.com/history/eventdetails/110458
 
-### 24. [Amazon SP-API] Amazon SP-API 模型仓库 v2026.08 正式版发布
+### 25. [Amazon SP-API] Amazon SP-API 模型仓库 v2026.08 正式版发布
 - **原文标题**：v2026.08（发布日期：2026-08-26）
 - **受影响角色**：Amazon ERP/工具服务商 / Amazon运营与IT团队
 - **关键时间/截止**：`已发布（版本基准对齐）` | **标签**：SDK/接口更新 · ERP适配
