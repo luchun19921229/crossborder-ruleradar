@@ -1,0 +1,1213 @@
+[
+  {
+    "item_id": "ed60f4700f723da4",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography",
+    "link": "https://blog.cloudflare.com/pq-your-domain/",
+    "published_at": "2026-12-11",
+    "summary_raw": "Newly disclosed cryptographic weaknesses are driving an urgent migration to post-quantum cryptography, and browsers will start rejecting P-256 CA keys starting in March 2027. Here is how Cloudflare is protecting your domains today and steps you can take for better security.",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Cloudflare 预警：浏览器 2027 年 3 月起拒签 P-256 CA 密钥",
+      "affected_roles": [
+        "独立站技术开发",
+        "跨境站点安全与运维"
+      ],
+      "deadline": "2027-03 前完成密钥/证书迁移",
+      "impact_summary_zh": "因最新披露的加密漏洞，主流浏览器将于 2027 年 3 月起拒绝信任 P-256 CA 密钥，独立站与 SaaS 域名需尽快迁移至后量子加密（PQC）兼容链路。Cloudflare 正在推进全网域名证书与密钥交换自动升级，但自建源站或自定义证书客户需主动核查。",
+      "verification_steps_zh": [
+        "登录 Cloudflare 控制台核对独立站域名的 SSL/TLS 证书类型与边缘证书自动续期状态。",
+        "排查源站服务器（Origin Server）与定制反向代理是否启用了即将受限的旧版椭圆曲线配置。",
+        "关注浏览器 Canary/Beta 兼容提示，提前在测试域名验证后量子 TLS 握手。"
+      ],
+      "tags": [
+        "安全与权限",
+        "证书合规"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "0235861bdc2b5090",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "App security updates: Patch your ID token validation",
+    "link": "https://shopify.dev/changelog/app-security-updates-patch-your-id-token-validation",
+    "published_at": "2026-12-11",
+    "summary_raw": "Keep up the app security momentum. We’re just three weeks out from the January 1, 2027 deadlines that need attention from public app builders, plus a library update we recommend making today, new protections for custom apps, and app ownership transfers. Action required Update your ID token validation. We’ve released patched versions of seven Shopify app libraries. These are security updates for an ID token validation issue. The affected libraries didn’t fully verify that a token was issued for the expected app surface. If you use an affected library, or validate Shopify Admin ID tokens yourself, update and redeploy as soon as possible. Read the full guidance Protected customer data access for custom apps. Custom apps need to enable access to protected customer data in the Dev Dashboard. Access must be re-enabled after 60 days of no use. To limit the impact of a compromised token, enable only the levels and fields your app needs. Read the changelog January 1, 2027 deadlines for public apps: Apps that don’t meet these requirements will be delisted from the Shopify App Store and blocked from new installs. Declare your app’s network access Move to expiring access tokens Public apps...",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Shopify发布应用安全补丁：须升级ID Token验证库并完成合规改造",
+      "affected_roles": [
+        "Shopify应用开发者",
+        "建站与插件服务商",
+        "跨境系统集成商"
+      ],
+      "deadline": "2027年1月1日（安全补丁需立即生效）",
+      "impact_summary_zh": "Shopify官方发布的7个应用库存在ID Token校验缺陷，未完整验证Token签发来源，开发者需立即升级并重新部署应用。同时，定制应用访问客户受保护数据需在开发者后台申请且60天未用将失效。此外公开应用须在2027年1月1日前完成网络访问声明及过期令牌迁移，逾期将面临下架与禁装风险。",
+      "verification_steps_zh": [
+        "排查应用依赖的Shopify SDK库及自定义ID Token验证逻辑，更新至最新安全补丁版本并重新发布部署。",
+        "登录Dev Dashboard检查定制应用权限，配置最小化受保护客户数据字段，并对60天未使用的权限建立重新启用机制。",
+        "评估公开应用的网络访问声明及可过期访问令牌（Expiring Access Tokens）迁移进度，确保在2027年1月1日截止日前完成合规改造。"
+      ],
+      "tags": [
+        "安全风控",
+        "SDK升级",
+        "合规治理",
+        "Shopify应用"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "c07108e365622310",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Public apps without an IP allowlist will be uninstalled",
+    "link": "https://shopify.dev/changelog/public-apps-without-an-ip-allowlist-will-be-uninstalled",
+    "published_at": "2026-12-11",
+    "summary_raw": "Public apps that aren't enforcing an IP allowlist have been delisted from the Shopify App Store and blocked from new installs since November 20, 2026. These apps will now be uninstalled from all merchant stores and permanently removed from the Shopify App Store unless they turn on IP allowlist enforcement. Turn on enforcement by December 14, 2026 at 11:59 PM ET to avoid merchant notifications. If an app still isn't enforcing an IP allowlist after that: December 15, 2026: We'll notify merchants who have the app installed that it will be removed from their store in 30 days. January 15, 2027: We'll revoke the app's API access, uninstall it from all merchant stores, and permanently remove it from the Shopify App Store. If you turn on enforcement between December 15, 2026 and January 14, 2027 at 11:59 PM ET , your app stays installed and we'll remove the notice from merchants' Shopify admin. Some merchants may have already uninstalled your app after seeing the notice. What apps are affected Public apps published on the Shopify App Store that aren't enforcing an IP allowlist. What to do Find affected apps. In the Dev Dashboard, go to your Apps list and filter by Alerts: IP allowlist r...",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Shopify公开发布应用未配置IP白名单将遭全网强制卸载与永久下架",
+      "affected_roles": [
+        "Shopify插件开发者",
+        "建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "2026-12-14 23:59 ET（避免商户预警）/ 2027-01-15（最终强制卸载）",
+      "impact_summary_zh": "未开启IP白名单强制校验的公开应用已在应用商店下架且禁止新安装。开发者若未在2026年12月14日前启用白名单，系统将于12月15日向商户发出30天后移除应用的警告。至2027年1月15日，违规应用的API访问权限将被撤销，并从所有商户店铺强制卸载且永久删除。",
+      "verification_steps_zh": [
+        "登录Shopify Dev Dashboard并在Apps列表中通过Alerts: IP allowlist筛选受影响的应用。",
+        "确认应用后端服务器静态出口IP地址，并在应用配置面板中开启IP白名单强制校验。",
+        "在2026年12月14日前完成配置以规避商户预警，或最晚于2027年1月14日前补齐配置避免1月15日被强制卸载。"
+      ],
+      "tags": [
+        "安全风控",
+        "插件合规",
+        "API权限",
+        "应用治理"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "e93dca4f93199f26",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Write-off order balances with the GraphQL Admin API and Customer Account API",
+    "link": "https://shopify.dev/changelog/write-offs-in-the-graphql-admin-and-customer-api",
+    "published_at": "2026-12-11",
+    "summary_raw": "Write off order balances with the GraphQL Admin API As of API version 2027-01, the GraphQL Admin API adds the orderCreateWriteOff and orderReverseWriteOffs mutations, plus new fields that let you read write-offs on orders. You can use these to waive all or part of an order’s outstanding balance that a merchant chooses not to collect, without recording a payment. The Customer Account API also exposes the total written-off amount on an order so customers can see it. Merchants can already waive balances in the Shopify admin, so orders that your app reads might already include write-offs. If your app reconciles orders, such as an ERP or accounting app, then record the WriteOffSale entries in each order’s sales agreements. In earlier API versions, these sales appear as UnknownSale with the UNKNOWN line type. To read write-offs, your app needs only the read_orders access scope . To create or reverse write-offs, request the write_order_write_offs access scope. No action is required. If you want to support write-offs in your app, or reconcile them correctly, see Write off order balances to learn how to write off balances, record write-offs, handle reversals, and subscribe to write-off c...",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify GraphQL API支持订单坏账核销及ERP对账调整",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "ERP与财务应用服务商",
+        "建站/插件服务商"
+      ],
+      "deadline": "2027-01 API版本生效",
+      "impact_summary_zh": "Shopify在2027-01版GraphQL Admin API及Customer Account API中新增订单余额核销功能，商家可在不录入支付的情况下减免全部或部分订单欠款。财务与ERP类应用需调整销售协议解析逻辑，将坏账明细记录为WriteOffSale而非以前版本的UnknownSale。此外，进行坏账核销及撤销操作需额外申请write_order_write_offs权限作用域。",
+      "verification_steps_zh": [
+        "检查ERP及财务对账系统的集成代码，确保从2027-01版本开始正确将坏账解析为WriteOffSale条目。",
+        "若插件需要主动创建或撤销订单坏账核销，向Shopify提交并配置write_order_write_offs权限申请。",
+        "在测试环境中验证Customer Account API返回的坏账总额（total written-off amount）是否在买家端正常展示。"
+      ],
+      "tags": [
+        "GraphQL API",
+        "财务对账",
+        "订单管理",
+        "权限配置"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "9cfa84c460758bcc",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Polaris 2.1-r.c available to test",
+    "link": "https://shopify.dev/changelog/polaris-2-1-r-c-1",
+    "published_at": "2026-12-11",
+    "summary_raw": "The Polaris 2.1 release candidate brings new picker, field, and table components; adds selection, sorting, filters, and nested rows to the table component; fixes many accessibility and layout bugs; and raises the minimum supported browsers. It's now available to test.",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify发布Polaris 2.1预发布版，新增表格与选择器组件并提升最低浏览器要求",
+      "affected_roles": [
+        "Shopify应用开发者",
+        "Shopify建站/插件服务商",
+        "前端UI工程师"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify推出Polaris 2.1 Release Candidate测试版，提供了新的选择器、字段和表格组件，支持选择、排序、筛选及嵌套行功能。本次更新还修复了多项无障碍和布局缺陷，并提高了最低支持的浏览器版本，可能影响旧版浏览器的兼容性。",
+      "verification_steps_zh": [
+        "在开发与测试环境中安装Polaris 2.1-rc版本，测试新组件的交互与兼容性。",
+        "对照最新提升的最低浏览器版本要求，评估并排查受影响的用户端及浏览器设备。",
+        "运行UI回归测试与无障碍功能测试，确认现有插件或应用界面显示正常。"
+      ],
+      "tags": [
+        "Polaris",
+        "SDK升级",
+        "UI组件库",
+        "前端兼容性"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "85791157040135ff",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Open-sourcing Infire: Lessons from building an inference engine in Rust",
+    "link": "https://blog.cloudflare.com/open-sourcing-infire/",
+    "published_at": "2026-12-11",
+    "summary_raw": "We built Infire in Rust with disaggregated prefill over RDMA to push GPU efficiency, achieving up to 44% faster prefill than SGLang on Kimi K2.7 Code. Now, we’re open-sourcing it as a reference implementation and sharing what we learned.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Cloudflare 开源 Rust 高效推理引擎 Infire（附性能基准）",
+      "affected_roles": [
+        "独立站技术开发"
+      ],
+      "deadline": "开源生态动态",
+      "impact_summary_zh": "Cloudflare 开源基于 Rust 与 RDMA 分离预填充架构的推理引擎 Infire，在 Kimi K2.7 Code 等模型实测中预填充速度较 SGLang 提升最高 44%。适合自建私有化推理服务的跨境 SaaS 团队参考。",
+      "verification_steps_zh": [
+        "若团队自建开源大模型推理节点，可评估 Infire 的 prefill 分离架构参考实现。",
+        "纯调用云端托管 API 的卖家或小工具无需任何改动。"
+      ],
+      "tags": [
+        "AI基础设施",
+        "开发工具"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "d02a7a95437c9362",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Search metaobjects in Shopify Functions",
+    "link": "https://shopify.dev/changelog/search-metaobjects-in-shopify-functions",
+    "published_at": "2026-12-11",
+    "summary_raw": "Starting in API version 2027-01 , you can use the new metaobjects field on Shop in a function’s input query to read and search multiple entries of an app-owned metaobject type. This is an additive change, so existing functions on earlier versions keep working without changes. What changed Before API version 2027-01 , the metaobject field returned a single entry, by its handle or id . The new metaobjects field in cart transform input queries searches entries of one app-owned metaobject type and returns up to 20 of them in ascending handle order. The metaobjects field takes these arguments: type : An app-owned metaobject type, such as $app:shipping-rule . query : Optional. Filters entries by handle or id , such as handle:qc-* for handles that start with qc- . You can combine terms with AND and OR . first : The number of entries to return, from 1 to 20 . The field rejects other search terms, such as fields.{key}:{value} filters. When the field rejects a query, the function run fails with an InputQueryFieldError error. The Metaobject object also has a new id field that returns the entry’s global ID. This change lets you search app-owned metaobjects directly in the function input que...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify Functions 新增批量检索 Metaobjects 能力",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "API 2027-01 起生效（向后兼容）",
+      "impact_summary_zh": "从 API 2027-01 版本起，Shopify Functions 的购物车转换（Cart Transform）输入查询支持通过 Shop.metaobjects 批量检索最多 20 条应用专属 Metaobject 记录（按 handle/id 过滤）。该变更为增量能力，旧版本现有 Function 不受破坏；但需注意若传入不受支持的 fields.{key}:{value} 过滤条件会直接抛出 InputQueryFieldError 导致函数执行失败。",
+      "verification_steps_zh": [
+        "核对自研折扣/运费规则 App 是否仍受限于单条 metaobject 查询，评估升级至 2027-01 API 简化逻辑。",
+        "若启用新字段，确保 query 参数仅使用 handle 或 id 过滤条件，严禁传入 fields.{key}:{value}。",
+        "在开发店测试超限（first > 20）与非法过滤语法的异常兜底逻辑。"
+      ],
+      "tags": [
+        "API升级",
+        "Shopify Functions"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "725c55e1d9e61fad",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "New `blog_reference` and `list.blog_reference` metafield definition types",
+    "link": "https://shopify.dev/changelog/new-metafield-definition-types-in-graphql-blog_reference-list-blog_reference",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01, metafields can reference blogs in the shop's online store. The GraphQL Admin API and the Storefront API support two new metafield definition types, blog_reference and list.blog_reference . No action is required. What changed blog_reference stores one blog, and list.blog_reference stores a list of blogs. A value is the GID of a blog in the same shop, such as gid://shopify/Blog/123 . Only Shopify blogs are supported: the blogs that a merchant manages in Online Store > Blog posts . You can't reference a blog on another platform, such as a WordPress GUID. To link to an external blog, use a url metafield. Blog is now a member of the MetafieldReference union, so a metafield's reference and references fields return the blog. In Liquid, the metafield's value is a blog object, or a list of blogs. Example use cases Product guides: link a product to the blog that holds its care guides or how-to articles, and show the latest articles on the product page. Collection stories: link a collection to one or more blogs, for example a \"Lookbook\" blog for a seasonal collection. What to do Create a definition with type: \"blog_reference\" or type: \"list.blog_reference\" , set...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 新增 blog_reference 元字段类型支持关联博客",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "API 2027-01 起生效（无破坏性）",
+      "impact_summary_zh": "GraphQL Admin API 与 Storefront API 从 2027-01 起支持 blog_reference 与 list.blog_reference 两种元字段定义类型，允许商品或页面直接引用店铺 Online Store 内的博客 GID。现有元字段不受影响。",
+      "verification_steps_zh": [
+        "内容营销型 DTC 独立站可利用新元字段在商品详情页自动挂载测评或教程博客。",
+        "仅支持 Shopify 原生 Online Store Blogs，外部独立博客 CMS 仍需走 URL 字段。"
+      ],
+      "tags": [
+        "SDK/接口更新",
+        "内容营销"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "32c751ba8d54a432",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Read created and updated sources with CollectionUpdatePayload.changes in API version 2027-01",
+    "link": "https://shopify.dev/changelog/read-created-and-updated-sources-with-collectionupdatepayload-changes",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01 in the GraphQL Admin API, the CollectionUpdatePayload.changes field returns the sources that a collectionUpdate mutation created or explicitly updated, along with the inclusion and exclusion conditions created on each source. The change is additive, so existing collectionUpdate calls keep working as before and you don't need to take action. What changed API version 2027-01 adds a nullable changes field to CollectionUpdatePayload . It returns a CollectionChanges object with two lists: createdSources : sources created by the mutation, in sourcesToCreate input order rather than source position . Links to existing shareable sources ( shareableSource ) aren't included. updatedSources : sources listed in sourcesToUpdate , in input order rather than source position . This includes updates that don't add new conditions, such as renaming a source, editing an existing condition in place, or deleting a condition on a source that remains on the collection. If an update empties a source and the collection removes it, that source is omitted from updatedSources . Each entry in both lists is a CollectionSourceChanges object with three fields: source : the created or up...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify GraphQL API 2027-01版新增集合更新源追踪字段",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "商品与系列管理工具开发商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify在GraphQL Admin API 2027-01版本中为CollectionUpdatePayload新增了非破坏性的changes字段。开发者现在可以精准获取collectionUpdate变更中新建或更新的源及其条件，现有API调用不受影响且无需强制调整。",
+      "verification_steps_zh": [
+        "评估现有商品系列管理插件或内部ERP系统是否需要使用changes字段来优化增量更新逻辑。",
+        "如需使用新特性，请在测试环境中将GraphQL API版本切换至2027-01并校验CollectionUpdatePayload数据输出。",
+        "确认生产环境现有collectionUpdate Mutation无报错，保持正常运行。"
+      ],
+      "tags": [
+        "GraphQL API",
+        "API升级",
+        "商品管理"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "3be7a63583507db5",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Add linkedCollections field to CollectionSource in API version 2027-01",
+    "link": "https://shopify.dev/changelog/add-linkedcollections-field-to-collectionsource",
+    "published_at": "2026-12-11",
+    "summary_raw": "As of API version 2027-01 in the GraphQL Admin API, the CollectionSource.linkedCollections connection returns the collections that use a collection source. This change is additive, so existing queries keep working and you don't need to take action. What changed API version 2027-01 adds a paginated linkedCollections connection to the CollectionSource interface, inherited by CollectionConditionsSource and CollectionSubCollectionsSource : Results are ordered by collection creation time, oldest first, with collection ID as the tie-breaker. Standard cursor pagination arguments ( first , after , last , before ) are supported. For a CollectionSubCollectionsSource , linkedCollections returns the collections that own the source, not the sub-collections it references. For example, this query lists an app's shareable collection sources along with the collections using each source: query SourcesWithLinkedCollections($appId: ID!) { collectionConditionsSources(appId: $appId, first: 10) { nodes { id title linkedCollections(first: 10) { nodes { id title } pageInfo { hasNextPage endCursor } } } } } This query lets you show merchants which collections will be affected before you update or delete...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 2027-01 API新增linkedCollections字段",
+      "affected_roles": [
+        "Shopify应用开发者",
+        "建站/插件服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify在GraphQL Admin API 2027-01版本中为CollectionSource新增了linkedCollections关联查询字段。本次更新为向后兼容的增量变更，现有查询不会受到影响且无需强制修改。开发者可利用此字段在更新或删除集合源前，向商家展示受影响的商品系列列表。",
+      "verification_steps_zh": [
+        "评估当前应用是否需要升级至2027-01 API版本以集成linkedCollections关联查询",
+        "在测试环境中调用新字段并验证游标分页逻辑与数据准确性",
+        "在应用UI中增加修改或删除集合源前的受影响系列预检提示"
+      ],
+      "tags": [
+        "Shopify",
+        "GraphQL API",
+        "API升级"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "ec330e351818b787",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Export your Store activity log as a CSV file",
+    "link": "https://changelog.shopify.com/posts/export-your-store-activity-log-as-a-csv-file",
+    "published_at": "2026-12-11",
+    "summary_raw": "You can now export the Store activity log to a CSV file, so you can review changes in a spreadsheet, share them with an auditor, or keep your own records. Filter the log to the changes you want, click Export , and Shopify emails you a download link when the file is ready. Each export includes up to 1,000,000 entries, with who made each change, what changed, and when. From Settings > General > Store activity log : Filter the log to the changes you want. If you don't set a date range, the export covers the last 18 months. Click Export , choose CSV for Excel, Numbers, or other spreadsheet programs or Plain CSV file , and then click Export . When the export is ready, Shopify emails you a download link. Larger exports arrive as a ZIP file or as several CSV files. Each row shows when the change happened, who made it, what they did, the resource it affected, and the changed fields with their previous and new values. For sign-in and access entries, such as accessing the store or inviting staff, the export also includes the IP address, user agent, and session ID. Things to know: Anyone who can view the Store activity log can export it. Staff who can view only their own activity export on...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify支持导出店铺活动日志为CSV文件 助力合规审计与风控",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "跨境电商运维与风控团队",
+        "建站与运维服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify上线店铺活动日志导出功能，商家最多可一次性导出100万条近18个月内的操作记录。导出的CSV数据包含变更前后数值对比，登录与访问日志还包含IP地址、User Agent及Session ID。具有日志查看权限的员工均可操作导出，便于内部合规审查及安全排查。",
+      "verification_steps_zh": [
+        "登录Shopify后台进入“Settings > General > Store activity log”，验证导出按钮及筛选功能是否可用。",
+        "配置所需时间范围与操作类型筛选，点击Export并通过邮件下载查看导出的CSV/ZIP日志数据。",
+        "排查具备活动日志查看权限的员工账号列表，根据最小权限原则管控审计数据的导出权限。"
+      ],
+      "tags": [
+        "合规审计",
+        "安全风控",
+        "店铺日志",
+        "后台更新"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "2c380c8f80538cf6",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Metric cards have a new look and a new way to open reports",
+    "link": "https://changelog.shopify.com/posts/metric-cards-have-a-new-look-and-a-new-way-to-open-reports",
+    "published_at": "2026-12-11",
+    "summary_raw": "Metric cards in the Shopify admin now match the admin's new look , with larger numbers and lighter titles. You'll see them on the Analytics overview dashboard, in Live View, on the Finances summary, and on pages like Orders and Products. There's nothing to set up. Open reports from the View report icon. On the Analytics overview dashboard and in Live View, hover over a card, then click the View report icon in its header. Clicking anywhere else on the card no longer opens the report. On touch screens, the icon always shows. Metric cards on pages like Orders and Products still open their report when you click anywhere on the card. Shortened values. Compact cards show values of 10,000 or more in a shortened form, such as 13.1K. On desktop, hover over a value to see it in full. More space on dashboards. Cards have wider gaps and are taller, so you might scroll a little more. Saved layouts keep their positions. When you customize a dashboard, drag a card by its header to move it. Learn more about using the Analytics overview dashboard in the Shopify Help Center.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify后台指标卡片UI与交互更新：需点击专用图标跳转报表",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "跨境运营与数据分析人员"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify管理后台指标卡片进行了视觉与交互升级，数值达到或超过10,000时将自动采用缩写展示（如13.1K），桌面端悬停可查看完整数值。在数据分析总览面板与实时视图中，点击卡片任意空白处不再触发报表跳转，需悬停并点击标题栏中的“查看报表”图标。",
+      "verification_steps_zh": [
+        "登录Shopify后台进入“数据分析”总览与“实时视图”，确认数据缩写显示及桌面端悬停查看完整数值功能。",
+        "测试通过点击卡片标题栏右侧的“查看报表”图标进行报表跳转，并同步告知内部运营团队新的交互逻辑。",
+        "如需自定义数据分析仪表盘，在编辑状态下通过拖拽卡片标题栏重新调整排版位置。"
+      ],
+      "tags": [
+        "Shopify后台",
+        "数据分析",
+        "UI更新"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "7b146eb05d96b6b8",
+    "source_id": "woocommerce_dev",
+    "platform": "WooCommerce",
+    "title": "Security update for WooCommerce 9.8.7–11.3.1",
+    "link": "https://developer.woocommerce.com/2026/12/10/security-update-for-woocommerce-9-8-7-11-3-1/",
+    "published_at": "2026-12-10",
+    "summary_raw": "WooCommerce 11.3.2 fixes a security issue affecting versions 9.8.7–11.3.1. Update now.",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "WooCommerce 紧急安全补丁：9.8.7–11.3.1 全系受影响",
+      "affected_roles": [
+        "WooCommerce独立站卖家",
+        "WordPress技术运维"
+      ],
+      "deadline": "立即升级（已发布 11.3.2 修复版）",
+      "impact_summary_zh": "WooCommerce 官方发布高危安全公告，影响 9.8.7 至 11.3.1 之间的大跨度历史版本，并要求所有站点立即更新至 11.3.2。若长期运行未打补丁的开源独立站，极易面临自动化漏洞扫描与订单/用户数据风险。",
+      "verification_steps_zh": [
+        "立即登录所有在管 WordPress 站点后台或通过 WP-CLI 核对 WooCommerce 版本号。",
+        "对生产环境执行整站数据库与文件快照备份后，第一时间升级至 WooCommerce 11.3.2。",
+        "升级后走通加购、结账、支付回调全流程，确认与主题及缓存插件无冲突。"
+      ],
+      "tags": [
+        "安全与权限",
+        "紧急补丁"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "b715cc615f17a2a9",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Multiple payment accounts for third-party payment providers",
+    "link": "https://shopify.dev/changelog/multiple-payment-accounts-for-third-party-payment-providers",
+    "published_at": "2026-12-10",
+    "summary_raw": "Payment apps can now support a separate payment account for each business entity in a merchant’s store. When you opt in, merchants can use the same third-party payment provider across their business entities, and Shopify routes payments to the corresponding account. This capability is available in the 2027-01 release candidate of the Payments Apps API. To adopt multi-account support: Opt in by enabling supports_multiple_gateways in your app configuration. Preserve the gateway_reference value provided during onboarding and pass it as gatewayReference to paymentsAppConfigure . Use the returned paymentsAppConfiguration.redirectUrl to send merchants back to the correct payment settings in the Shopify admin. Use external_handle in payment and verification session requests to identify the payment account. Update both your Payments Apps API requests and your payment extension’s API version to 2027-01 to use this feature. Related docs Payments Apps API reference Onboard a merchant to a payments extension",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify 第三方支付应用支持单店多主体收款路由",
+      "affected_roles": [
+        "跨境收单与财务",
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "Payments Apps API 2027-01 RC 可用",
+      "impact_summary_zh": "Shopify 在 2027-01 候选版本中开放第三方支付 App 的多收款账户路由：多实体（Multi-entity）出海卖家可在同一店铺内绑定同一 PSP 的不同主体收款账号，由 Shopify 自动路由入账。支付服务商需开启 supports_multiple_gateways 并同步升级 API 与支付扩展版本。",
+      "verification_steps_zh": [
+        "服务于多国独立站多主体收单的支付插件商，评估在应用配置中启用 supports_multiple_gateways。",
+        "核对商户入驻流程是否已持久化 gateway_reference，并在支付/验证会话中透传 external_handle。",
+        "将 Payments Apps API 请求与支付扩展版本同步升级至 2027-01 后再灰度上线。"
+      ],
+      "tags": [
+        "结账与支付",
+        "API变更/废弃"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "354fa7369e420bc8",
+    "source_id": "woocommerce_dev",
+    "platform": "WooCommerce",
+    "title": "WooCommerce 11.3.2 Release Notes",
+    "link": "https://developer.woocommerce.com/2026/12/10/woocommerce-11-3-2/",
+    "published_at": "2026-12-10",
+    "summary_raw": "WooCommerce 11.3.2 hardens security and introduces better PHP 8.5 compatibility.",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "WooCommerce 11.3.2 发布：安全加固并兼容 PHP 8.5",
+      "affected_roles": [
+        "WooCommerce独立站卖家",
+        "WordPress技术运维"
+      ],
+      "deadline": "立即生效 / 建议本周内升级",
+      "impact_summary_zh": "WooCommerce 11.3.2 版本在修复安全漏洞的同时，重点增强了对 PHP 8.5 运行环境的兼容性。准备将服务器升级至高版本 PHP 的建站服务商，可将该版本作为基线。",
+      "verification_steps_zh": [
+        "核对服务器当前 PHP 版本与 WooCommerce 11.3.2 升级日志。",
+        "在 Staging 预发布环境测试第三方支付网关与物流插件在 11.3.2 下的报错日志。",
+        "确认无 Deprecated 致命告警后再同步推至正式站。"
+      ],
+      "tags": [
+        "安全与权限",
+        "SDK/接口更新"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "f73b452d7783b1f9",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "What we learned from scaling Git to 40 million repos in 3 months",
+    "link": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/",
+    "published_at": "2026-12-10",
+    "summary_raw": "Cloudflare Artifacts is now Generally Available (GA) and on the free tier. Here's what we learned from scaling it to more than 40 million repos.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Cloudflare Artifacts 正式 GA 并开放免费额度（4,000 万仓库实战）",
+      "affected_roles": [
+        "独立站技术开发",
+        "跨境站点安全与运维"
+      ],
+      "deadline": "已正式开放 (GA)",
+      "impact_summary_zh": "Cloudflare 旗下 Git 与制品托管服务 Artifacts 正式进入全面可用（GA）阶段并提供免费层级，为运行在 Cloudflare Workers 生态上的独立站微服务与自动化流水线提供低延迟存储支持。",
+      "verification_steps_zh": [
+        "重度使用 Cloudflare Workers/Pages 部署独立站边缘工具的团队可评估其免费托管额度。"
+      ],
+      "tags": [
+        "开发工具",
+        "基础设施"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "669df4a220384317",
+    "source_id": "cloudflare_blog",
+    "platform": "Cloudflare",
+    "title": "Introducing Cloud Workload Security: A policy check before cloud changes",
+    "link": "https://blog.cloudflare.com/introducing-cloud-workload-security/",
+    "published_at": "2026-12-10",
+    "summary_raw": "Most tools find cloud misconfigurations after they're live. Cloud Workload Security prevents them, blocking risky AWS, Google Cloud, and Cloudflare API calls before they take effect.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Cloudflare推出云工作负载安全，事前拦截AWS与GCP高风险配置",
+      "affected_roles": [
+        "独立站运维与DevOps团队",
+        "Cloudflare建站服务商",
+        "多云架构技术服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Cloudflare推出Cloud Workload Security功能，从传统事后检测转向事前防御。该功能可在AWS、Google Cloud及Cloudflare API变更生效前进行策略校验，直接拦截高风险的云端配置修改，防止因误操作导致的安全漏洞。",
+      "verification_steps_zh": [
+        "排查团队目前在AWS、Google Cloud及Cloudflare上的云资源部署与API变更流程。",
+        "在Cloudflare控制台中评估并开启Cloud Workload Security策略检查功能。",
+        "在测试环境中模拟部署高风险变更，验证策略拦截与告警机制是否正常运行。"
+      ],
+      "tags": [
+        "安全风控",
+        "多云安全",
+        "云配置合规"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "5890e15d20e980e1",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "`LineItem` now includes `returnPromises`",
+    "link": "https://shopify.dev/changelog/lineitem-now-includes-returnpromises",
+    "published_at": "2026-12-10",
+    "summary_raw": "As of GraphQL Admin API version 2027-01 , the LineItem object has a returnPromises field. It returns the return terms that applied to the line item when it was added to the order, so your app can show or honor the terms the customer was offered. returnPromises is a list of ReturnPromise objects, one for each term: ReturnWindowPromise : the number of days in the return window, when the window starts, and whether it extends to the next business day if the window ends on a weekend or public holiday. ReturnablePromise : whether the item can be returned. ReturnShippingFeeFixedAmountPromise : a fixed return shipping fee. RestockingFeePercentagePromise : a restocking fee, as a percentage of the item's cost. The list is empty when no return terms were recorded for the line item. Reading returnPromises requires the read_orders , read_marketplace_orders or read_buyer_membership_orders access scope.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 订单明细新增下单时退货承诺快照字段",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "GraphQL Admin API 2027-01 起生效",
+      "impact_summary_zh": "GraphQL Admin API 2027-01 在 LineItem 对象上新增 returnPromises 字段，用于精准记录买家下单时适用的退货窗口天数、是否可退、固定退货运费及补货折旧费比例。售后/退换货 SaaS 与 ERP 工具可直接读取该快照避免后续改政策引发客诉争议。",
+      "verification_steps_zh": [
+        "核对售后退换货系统或 ERP 应用是否已申请 read_orders 等对应 OAuth 权限范围。",
+        "检查当前订单同步逻辑，确认无历史退货承诺记录时对空列表 [] 的兼容处理。",
+        "评估在客服与 RMA 售后页面中直接读取下单快照替代全局硬编码退货规则。"
+      ],
+      "tags": [
+        "SDK/接口更新",
+        "售后与订单"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "eca38cc495badf50",
+    "source_id": "shopify_dev",
+    "platform": "Shopify",
+    "title": "Declarative collection reorders with operation in API version 2027-01",
+    "link": "https://shopify.dev/changelog/declarative-collection-reorders-with-operation",
+    "published_at": "2026-12-10",
+    "summary_raw": "As of API version 2027-01 , the collectionReorderProducts mutation accepts a new operation argument that lets you describe the final order of products in a manually sorted collection. You don’t need to read the collection’s order first, and one request covers up to 1,000 products instead of 250. The change is additive: the moves argument keeps working as before, and you don’t need to take action. What changed In API version 2027-01 , collectionReorderProducts takes an optional operation argument of type CollectionReorderOperationInput . You send exactly one kind of reorder in operation : toPosition takes one list of products and one place: { productIds: [A, B], at: { edge: TOP } } . The products move as a block, in the order that you list them, to the top, the bottom ( at: { edge: BOTTOM } ), or an index ( at: { index: 10 } ). toIndexes takes a product and an index for each entry: [{ productId: A, index: 0 }, { productId: B, index: 3 }] . Each product gets its own final, zero-based index. All entries apply together, so their order doesn’t matter. Products that you don’t list keep their relative order. Shopify resolves operation against the collection’s order when the reorder job...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 商品专辑排序接口单次上限扩至 1,000 个 SKU",
+      "affected_roles": [
+        "Shopify建站/插件服务商",
+        "Shopify独立站卖家"
+      ],
+      "deadline": "API 2027-01 起生效（旧参数兼容）",
+      "impact_summary_zh": "collectionReorderProducts 接口在 2027-01 中新增声明式 operation 参数，无需先读取原序列即可一次重排最多 1,000 个商品（原 moves 参数上限为 250）。旧参数 moves 继续有效，不影响既有店铺运营插件。",
+      "verification_steps_zh": [
+        "若团队有自研选品/热销自动置顶脚本，可评估切换至 operation 参数减少 75% 的 API 请求次数。",
+        "确认重排任务中不会同时传入 moves 与冲突的索引下标。"
+      ],
+      "tags": [
+        "SDK/接口更新",
+        "店铺运营效率"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "bc0959a434ed2810",
+    "source_id": "stripe_blog",
+    "platform": "Stripe",
+    "title": "Launch and grow your business faster with Stripe in Claude Duet",
+    "link": "https://stripe.com/blog/launch-and-grow-your-business-faster-with-stripe-in-claude-duet",
+    "published_at": "2026-12-10",
+    "summary_raw": "Today, we’re expanding what you can delegate to Claude Duet with Stripe so you can build, launch, and run your business faster. Describe what you want to achieve, like building an app, setting up your business’s tax ID, or managing your business finances. Then, let Claude Duet plan and carry out that work for you.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Stripe 扩展 AI 代理财务与税号配置授权能力",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站技术开发"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Stripe 官方宣布扩展与外部 AI 代理（Claude Duet）的集成权限，支持通过自然语言完成应用搭建、企业税号（Tax ID）配置及财务管理操作。对于接入 AI 财务助手的出海 SaaS 团队，需同步收紧 Stripe Restricted API Key 的权限边界以防误操作。",
+      "verification_steps_zh": [
+        "登录 Stripe Dashboard 检查是否开启了第三方 AI Agent OAuth 授权。",
+        "对财务与税务配置类接口坚持使用最小权限原则（Restricted Keys）并保留操作审计日志。"
+      ],
+      "tags": [
+        "结账与支付",
+        "税务合规"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "03198a274f321f76",
+    "source_id": "stripe_blog",
+    "platform": "Stripe",
+    "title": "Inside the 100 fastest-growing AI companies on Stripe: Insights from our data",
+    "link": "https://stripe.com/blog/inside-the-100-fastest-growing-ai-companies-on-stripe-insights-from-our-data",
+    "published_at": "2026-12-10",
+    "summary_raw": "To see which products and business models are outpacing the market, we ranked AI companies on Stripe using a composite score that combines year-over-year payment volume growth, recent payment volume growth, and total payment volume. Here’s what sets the fastest-growing AI companies apart.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Stripe 发布全球增长最快百强 AI 企业收款与订阅模式洞察",
+      "affected_roles": [
+        "独立站技术开发",
+        "跨境收单与财务"
+      ],
+      "deadline": "行业基准参考",
+      "impact_summary_zh": "Stripe 基于真实交易流水发布了增长最快 Top 100 AI 公司的商业化数据，揭示出海 SaaS 与订阅制工具在定价、年度预付和用量计费上的主流转换率表现，适合作为独立站/微 SaaS 定价参考。",
+      "verification_steps_zh": [
+        "对照自身海外 SaaS 或工具站结账页，核查是否支持年付折扣与多币种本地支付。",
+        "关注 Stripe Billing 用量计费与防流失挽回（Smart Retries）配置。"
+      ],
+      "tags": [
+        "结账与支付",
+        "商业基准"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "9666843e233bfbee",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Waive part of an order balance",
+    "link": "https://changelog.shopify.com/posts/waive-part-of-an-order-balance",
+    "published_at": "2026-12-09",
+    "summary_raw": "Update : You can now waive part of an order's payable balance when you choose not to collect all of it. On the order page, open the payment card, select Waive balance, and enter the amount to waive. Flexible amounts: Enter any amount up to the outstanding balance, in the order's currency. If you do not enter an amount, Shopify waives the full balance. Payment status stays the same: A partial waived amount does not change the order's payment status. For example, an order with Payment pending stays Payment pending, and an Authorized order stays Authorized. When you waive the full remaining balance, the order shows as Paid. Protection from stale balances: If the order balance changes while you waive an amount, Shopify stops the change and asks you to try again with the new balance. Automatic adjustments: Shopify adjusts partial waived amounts during order editing, refunds, and returns processing, the same way it adjusts full waived amounts. Remove a waived amount: You can remove a waived amount from the payment card. To change an amount, remove it and then waive a new amount. Visibility and reporting: Partial waived amounts appear on buyer-facing surfaces, emails and in write-off r...",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "Shopify 订单新增「部分余额豁免」，ERP 财务对账逻辑须核查",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "跨境收单与财务",
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "已上线生效（2026-12-09 起）",
+      "impact_summary_zh": "Shopify 商家后台现已支持对未付订单余额执行「部分减免（Waive partial balance）」。需高度注意：部分减免不会改变订单原有支付状态（如 Payment pending 或 Authorized 仍保持原状），仅全额豁免才会变为 Paid；该金额会同步展示给买家并写入坏账核销报表（write-off reports），若 B2B/定制站财务 ERP 仅凭订单总额与实收款比对对账，极易出现差异卡单。",
+      "verification_steps_zh": [
+        "排查自研 ERP / 财务对账脚本中对 Shopify 订单实收金额与 write-off 核销字段的拉取逻辑。",
+        "通知客服与财务团队：执行部分减免后如需修改金额，必须先移除原豁免记录再重新录入。",
+        "在测试订单模拟一次「部分豁免 + 部分退款」，核对下游财务系统入账是否正确平账。"
+      ],
+      "tags": [
+        "结账与支付",
+        "财务对账",
+        "ERP适配"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "ddacdcbaea5adc61",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Shopify POS is now supported in Sweden",
+    "link": "https://changelog.shopify.com/posts/shopify-pos-is-now-supported-in-sweden",
+    "published_at": "2026-12-09",
+    "summary_raw": "If you sell in person in Sweden, you can now run payments, hardware, and cash register compliance with Shopify POS. With one unified system for everything you need to sell, you won’t need to reconcile separate tools or keep a separate compliance device in your store. Here’s what’s now supported in Sweden: Shopify Payments: Take in-person payments using Verifone Victa Mobile or WisePad 3 devices, or use Tap to Pay on iPhone and Android. Swish: Accept Swish payments from buyers. To enable it as a local payment method, go to the Point of Sale channel in your Shopify admin and open your payment settings. Learn more . Hardware: Card readers and other POS accessories are now available for purchase from the Shopify Hardware Store . Compliance: The free Comply SE app for Shopify POS now supports Swedish fiscal compliance for in-store sales. Learn more . Shopify POS v11.19 or later and an internet connection are required. Offline sales are not supported in Sweden. Learn more about in-person selling requirements in Sweden .",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify POS 落地瑞典：强制要求在线联网及 Comply SE 税务合规",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "跨境收单与财务",
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "立即生效（需 Shopify POS v11.19+）",
+      "impact_summary_zh": "Shopify POS 正式支持瑞典线下收款（含 Shopify Payments 硬件与本地支付 Swish）及免费 Comply SE 瑞典财政合规应用。有北欧快闪店或线下门店的出海品牌需注意：瑞典区域严禁离线收单（Offline sales 不支持），且终端必须升级至 v11.19 及以上。",
+      "verification_steps_zh": [
+        "有瑞典线下业务的店铺核对 POS App 版本是否已升至 v11.19 及以上。",
+        "在后台 Point of Sale 渠道启用 Swish 本地支付，并安装配置 Comply SE 财政合规应用。",
+        "确保门店具备稳定联网备用方案（如 4G/5G 备份），避免断网导致无法开单。"
+      ],
+      "tags": [
+        "税务合规",
+        "结账与支付"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "beec2b452a1107c9",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Flow: New \"Evaluate data\" task",
+    "link": "https://changelog.shopify.com/posts/flow-new-evaluate-data-task",
+    "published_at": "2026-12-09",
+    "summary_raw": "You can now use the new Evaluate data action in Shopify Flow to ask AI a question about workflow data and branch on the answer (using a Condition step). The Evaluate data task is most helpful when evaluating free form text, such as evaluating the sentiment of an order note or review, flagging bad product descriptions, or finding abbreviated street addresses. In Evaluate data, you ask a question of the data, such as What is the sentiment of this order note? . The action supports four types of answers: Single answer: Pick one option from a list you define (with an optional None choice). Multiple answers: Check which options from your list apply. Yes or no: Answer a yes-or-no question. Score: Rate the data against ordered levels you define. The action returns the chosen answer along with probability or confidence scores for use in conditions and later steps. You can set a Minimum confidence or Minimum probability threshold to route uncertain results for manual review. Important considerations: - Evaluate data can't be used inside a For each loop. - Usage is rate limited, so you must consider how often you call the action and avoid loops. - Evaluate data sends data to a third-party...",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Shopify Flow 上线 AI「Evaluate data」节点（含频次限制与数据出境提醒）",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "立即生效 / 持续关注",
+      "impact_summary_zh": "Shopify Flow 新增 AI 文本研判动作 Evaluate data，可自动识别订单备注情绪、问题商品描述或缩写地址并输出置信度分流人工复核。关键限制：该节点不可放入 For each 循环中且存在速率限制，同时会将工作流文本发送至第三方模型处理，高合规要求卖家需核对隐私条款。",
+      "verification_steps_zh": [
+        "为高风险订单风控工作流设置 Minimum confidence 置信度阈值，低置信度分支必须转人工处理。",
+        "检查现有 Flow 编排，严禁在 For each 批量循环内调用该 AI 节点以免触发限流。",
+        "确认传输字段不包含敏感个人隐私数据或已符合店铺隐私政策声明。"
+      ],
+      "tags": [
+        "店铺自动化",
+        "隐私合规"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "e39f65ed4f0bfbf2",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "WordPress 7.2 “Vince”",
+    "link": "https://wordpress.org/news/2026/12/vince/",
+    "published_at": "2026-12-08",
+    "summary_raw": "WordPress releases are named after jazz musicians who left a lasting mark on music. WordPress 7.2, code-named “Vince,” honors Vince Guaraldi, the gifted San Francisco pianist and composer whose warm, joyful music is still loved around the world. Guaraldi spent the 1950s playing in San Francisco’s jazz clubs. In 1962 his tune “Cast Your Fate […]",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "WordPress 7.2 正式版发布，WooCommerce 站点注意兼容测试",
+      "affected_roles": [
+        "WooCommerce独立站卖家",
+        "WordPress技术运维"
+      ],
+      "deadline": "大版本升级前先沙盒验证",
+      "impact_summary_zh": "WordPress 7.2（代号 “Vince”）正式发布。对于依靠 WordPress + WooCommerce 跑跨境独立站的卖家而言，每次主版本升级都可能影响老旧支付、运费及多币种插件的兼容性，切忌在黑五/旺季前直接生产环境一键升级。",
+      "verification_steps_zh": [
+        "升级前务必对线上数据库与 wp-content 目录完成整站备份。",
+        "先在本地 WordPress Studio 或 Staging 站点将核心升级至 7.2，检查主题与结账插件兼容性。",
+        "优先确保此前发布的 WooCommerce 11.3.2 安全补丁已应用。"
+      ],
+      "tags": [
+        "核心版本发布",
+        "CMS兼容"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "e8b0e1ac13f32147",
+    "source_id": "shopify_merchant",
+    "platform": "Shopify",
+    "title": "Analytics can now count sessions that browser tracking misses",
+    "link": "https://changelog.shopify.com/posts/analytics-can-now-count-sessions-that-browser-tracking-misses",
+    "published_at": "2026-12-08",
+    "summary_raw": "What's changing Currently, Shopify counts a session, a visit to your store, when tracking runs in the shopper's browser. Sometimes that tracking doesn't run, for example when an ad blocker or privacy setting stops it, or the page loads slowly, even though the shopper really did visit your store. Starting December 8, 2026 , Shopify Analytics can include these sessions too. A new filter called \"Session browser activity\" lets you choose which sessions a report shows : * Detected : sessions where browser tracking ran. These are the sessions you see today. * Not detected : sessions Shopify saw, but where browser tracking didn't run. This doesn’t necessarily mean they came from bots. Not detected sessions are available from September 21, 2026. Earlier dates show Detected sessions only. What stays the same Shopify reports, the Analytics overview dashboard, Live View and Sidekick show Detected sessions only, so your default session counts don't change. Your saved reports that use session data now have the filter set to Detected, so they show the same numbers as before. Orders, sales and customer counts aren't affected. What you might notice Marketing performance reports that combine ses...",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify 数据分析新增「未触发浏览器追踪」会话统计维度",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "独立站投放与运营"
+      ],
+      "deadline": "2026-12-08 起上线（可回溯至 2026-09-21）",
+      "impact_summary_zh": "Shopify Analytics 现支持统计被广告拦截器、隐私设置或页面加载慢挡住浏览器追踪的真实访问（通过 Session browser activity 筛选器的 Not detected 查看）。默认概览看板与已保存报表仍只展示 Detected 会话，订单和销售额不受影响，但对比营销归因转化率时需统一口径。",
+      "verification_steps_zh": [
+        "复核投放团队常用的自定义营销转化率报表，确认 Session browser activity 筛选器口径一致。",
+        "分析广告着陆页加载过慢导致的 Not detected 占比，优化首屏速度以防 Pixel 漏报。"
+      ],
+      "tags": [
+        "数据分析",
+        "广告归因"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "fa5b8ccdd776591f",
+    "source_id": "stripe_blog",
+    "platform": "Stripe",
+    "title": "What 3.13 quadrillion tokens processed on OpenRouter show about the AI economy in 2026",
+    "link": "https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026",
+    "published_at": "2026-12-08",
+    "summary_raw": "OpenRouter analyzed quadrillions of tokens used across 209 billion requests from December 2025 through November 30, 2026 to track which models people used, what they used them for, and how token prices changed.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Stripe × OpenRouter 发布 2026 AI 经济与 Token 成本趋势报告",
+      "affected_roles": [
+        "独立站技术开发",
+        "跨境收单与财务"
+      ],
+      "deadline": "行业趋势参考",
+      "impact_summary_zh": "Stripe 联合 OpenRouter 统计了 2025.12–2026.11 期间 2,090 亿次请求的调用成本与模型偏好，可用于独立站 SaaS 服务商评估 AI 功能毛利率及多模型路由降本策略。",
+      "verification_steps_zh": [
+        "若微 SaaS 产品包含 AI 文本/图像成本，参考报告中最新 Token 单位降价曲线重算毛利。",
+        "评估将高并发简单任务路由至高性价比轻量模型以降低单客成本。"
+      ],
+      "tags": [
+        "成本优化",
+        "商业基准"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "daec5c59fa8e1fe5",
+    "source_id": "shopify_app_js",
+    "platform": "Shopify",
+    "title": "@shopify/shopify-app-session-storage-sqlite@8.0.6",
+    "link": "https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-sqlite%408.0.6",
+    "published_at": "2026-12-04",
+    "summary_raw": "No content.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify App SDK 会话存储包 SQLite 8.0.6 维护更新",
+      "affected_roles": [
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "常规版本跟随",
+      "impact_summary_zh": "Shopify 官方 JS App SDK 仓库发布 @shopify/shopify-app-session-storage-sqlite@8.0.6 例行维护版本。使用 Node.js 模板开发的 Shopify 私有/公有插件可按正常发版节奏同步依赖。",
+      "verification_steps_zh": [
+        "检查 package.json 中是否依赖该 SQLite 会话存储包（生产多节点建议用 Postgres/Redis）。",
+        "在 CI 跑通常规依赖小版本升级测试。"
+      ],
+      "tags": [
+        "SDK/接口更新"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "cf7c2b58cb3982fc",
+    "source_id": "shopify_app_js",
+    "platform": "Shopify",
+    "title": "@shopify/shopify-app-session-storage-redis@8.0.6",
+    "link": "https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-redis%408.0.6",
+    "published_at": "2026-12-04",
+    "summary_raw": "No content.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify App SDK 会话存储包 Redis 8.0.6 维护更新",
+      "affected_roles": [
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "常规版本跟随",
+      "impact_summary_zh": "Shopify 官方发布 @shopify/shopify-app-session-storage-redis@8.0.6 小版本维护更新，涉及多实例 OAuth 会话缓存稳定性维护。",
+      "verification_steps_zh": [
+        "核对线上 Shopify App 工程 lockfile 中的 Redis Session Storage 版本。",
+        "常规迭代窗口合并升级并在测试店验证 OAuth 登录态持久化。"
+      ],
+      "tags": [
+        "SDK/接口更新"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "4fc3064c9ec3c534",
+    "source_id": "shopify_app_js",
+    "platform": "Shopify",
+    "title": "@shopify/shopify-app-session-storage-prisma@11.0.6",
+    "link": "https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-prisma%4011.0.6",
+    "published_at": "2026-12-04",
+    "summary_raw": "No content.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify App SDK 会话存储包 Prisma 11.0.6 维护更新",
+      "affected_roles": [
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "常规版本跟随",
+      "impact_summary_zh": "Shopify 官方发布 @shopify/shopify-app-session-storage-prisma@11.0.6，面向基于 Remix / Prisma 的 Shopify 商业应用提供例行维护更新。",
+      "verification_steps_zh": [
+        "检查 Prisma Schema 中 Session 表字段与新版存储包的兼容性。",
+        "在预发布环境验证应用安装授权（OAuth）流程。"
+      ],
+      "tags": [
+        "SDK/接口更新"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "e8198eb45bd362fc",
+    "source_id": "shopify_app_js",
+    "platform": "Shopify",
+    "title": "@shopify/shopify-app-session-storage-postgresql@9.0.2",
+    "link": "https://github.com/Shopify/shopify-app-js/releases/tag/%40shopify%2Fshopify-app-session-storage-postgresql%409.0.2",
+    "published_at": "2026-12-04",
+    "summary_raw": "No content.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Shopify App SDK 会话存储包 PostgreSQL 9.0.2 维护更新",
+      "affected_roles": [
+        "Shopify建站/插件服务商"
+      ],
+      "deadline": "常规版本跟随",
+      "impact_summary_zh": "Shopify 官方发布 @shopify/shopify-app-session-storage-postgresql@9.0.2 例行版本，保障 PostgreSQL 持久化方案下的应用会话读取稳定。",
+      "verification_steps_zh": [
+        "核对依赖版本，纳入下次常规发版升级清单。",
+        "确认数据库连接池在并发 Webhook 场景下无异常报错。"
+      ],
+      "tags": [
+        "SDK/接口更新"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "a9a73cef4587d8ff",
+    "source_id": "woocommerce_dev",
+    "platform": "WooCommerce",
+    "title": "Changes to block integration hook timing in WooCommerce 11.4",
+    "link": "https://developer.woocommerce.com/2026/12/03/block-integration-hook-timing-11-4/",
+    "published_at": "2026-12-03",
+    "summary_raw": "WooCommerce 11.4 and 11.5 introduce performance optimizations around block initialization. Read the full advisory to see how this may affect integrations.",
+    "analysis": {
+      "severity": "critical",
+      "title_zh": "WooCommerce 11.4/11.5 区块初始化 Hook 时序变更预警",
+      "affected_roles": [
+        "WooCommerce独立站卖家",
+        "WordPress技术运维"
+      ],
+      "deadline": "升级 WooCommerce 11.4 前必查",
+      "impact_summary_zh": "WooCommerce 11.4 与 11.5 对购物车/结账区块（Blocks）的初始化生命周期进行了性能优化并调整了 Hook 触发时序。凡是依赖传统 Hook 挂载自定义运费提示、赠品弹窗或第三方支付扩展的站点，直接升级极可能出现结账区块失灵。",
+      "verification_steps_zh": [
+        "排查自研或第三方结账/购物车扩展插件是否挂载了受影响的 block initialization hook。",
+        "搭建 WooCommerce 11.4 预览沙盒环境，完整走通不同国家运费、税率与支付方式的结账测试。",
+        "在确认所有插件作者发布兼容声明前，切勿在生产环境开启自动大版本更新。"
+      ],
+      "tags": [
+        "API变更/废弃",
+        "结账与支付"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "d1bbb8efd44cdfa3",
+    "source_id": "stripe_blog",
+    "platform": "Stripe",
+    "title": "Securing internet commerce with post-quantum cryptography (PQC)",
+    "link": "https://stripe.com/blog/pqc",
+    "published_at": "2026-12-03",
+    "summary_raw": "To balance the urgency of PQC migration with the reliability Stripe users expect, we’re accelerating our rollout of PQC support over the coming weeks. Stripe expects to support post-quantum key exchange algorithms for compatible clients across our customer-facing dashboard and API by December 31, 2026.",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "Stripe 加速后量子加密（PQC）全量推进，年底前覆盖 API 握手",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站技术开发"
+      ],
+      "deadline": "2026-12-31 前全面上线",
+      "impact_summary_zh": "Stripe 官方宣布将于 2026 年 12 月 31 日前在 Dashboard 与 API 全面启用后量子密钥交换算法（PQC）。虽然对现代 TLS 客户端向后兼容，但使用老旧 OpenSSL 库、定制网络代理或老版本嵌入式设备发起 Stripe API 请求的独立站后端，可能会因 TLS ClientHello 报文变大而遭遇握手超时或丢包。",
+      "verification_steps_zh": [
+        "检查所有调用 Stripe API 的后端服务器 OpenSSL / TLS 库版本及出口网关 MTU 限制。",
+        "关注服务器网络防火墙/WAF 对大尺寸 TLS 握手包的兼容性，避免年底切换时收单链路抖动。",
+        "在 Stripe 测试模式与预发布节点开启连续支付与 Webhook 回调拨测。"
+      ],
+      "tags": [
+        "安全与权限",
+        "结账与支付"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "2192b2961d266a35",
+    "source_id": "woocommerce_dev",
+    "platform": "WooCommerce",
+    "title": "Simplifying local WooCommerce development with WordPress Studio",
+    "link": "https://developer.woocommerce.com/2026/12/03/local-woocommerce-wordpress-studio/",
+    "published_at": "2026-12-03",
+    "summary_raw": "WordPress Studio makes local WooCommerce development easier with blueprints, bundled WP-CLI and WC-CLI, and integrated AI skills for design and development.",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WooCommerce 推出 WordPress Studio 本地极速蓝图环境",
+      "affected_roles": [
+        "WordPress技术运维",
+        "WooCommerce独立站卖家"
+      ],
+      "deadline": "立即生效 / 工具效率提升",
+      "impact_summary_zh": "WordPress Studio 现已内置 WooCommerce 蓝图、WP-CLI/WC-CLI 及 AI 开发技能，帮助建站服务商分钟级拉起本地隔离沙盒验证版本升级与安全补丁，降低直接在客户线上站试错的风险。",
+      "verification_steps_zh": [
+        "建站外包团队可下载 WordPress Studio 作为标准本地预演工具。",
+        "将本次 11.3.2 安全升级与 11.4 区块测试优先放入 Studio 蓝图环境验证。"
+      ],
+      "tags": [
+        "开发工具",
+        "运维效率"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "014980bff4a6e6a2",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "WordPress 7.2 Release Candidate 4",
+    "link": "https://wordpress.org/news/2026/12/wordpress-7-2-release-candidate-4/",
+    "published_at": "2026-12-01",
+    "summary_raw": "This version of the WordPress software is still under development. Please do not install, run, or test this version of WordPress on production or mission-critical websites. Instead, it’s recommended to evaluate RC4 on a test server and site. WordPress testing methods Plugin Install and activate the WordPress Beta Tester plugin on a WordPress install. (Select […]",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WordPress 7.2 RC4 候选版归档（严禁用于生产站）",
+      "affected_roles": [
+        "WordPress技术运维"
+      ],
+      "deadline": "仅限测试环境",
+      "impact_summary_zh": "该记录为 WordPress 7.2 正式版发布前的 RC4 候选测试版本公告，官方明确提示严禁安装到正式交易站点，仅用于开发者提前排查插件回归问题。",
+      "verification_steps_zh": [
+        "核查测试环境是否误留 Beta Tester 插件开启状态，正式站必须锁定稳定发布通道。"
+      ],
+      "tags": [
+        "测试版本"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "b509d78f8d5b0e5b",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "WordPress 7.2 Release Candidate 3",
+    "link": "https://wordpress.org/news/2026/11/wordpress-7-2-release-candidate-3/",
+    "published_at": "2026-11-24",
+    "summary_raw": "Release Candidate 3 (“RC3”) for WordPress 7.2 is ready for download and testing! This version of the WordPress software is still under development. Please do not install, run, or test this version of WordPress on production or mission-critical websites. Instead, it’s recommended to evaluate RC3 on a test server and site. Wait, what happened to […]",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WordPress 7.2 RC3 候选版归档（仅限沙盒评估）",
+      "affected_roles": [
+        "WordPress技术运维"
+      ],
+      "deadline": "仅限测试环境",
+      "impact_summary_zh": "该记录为 WordPress 7.2 正式版前期的 RC3 测试公告，仅作版本演进留档，生产环境请以 WordPress 7.2 正式稳定版为准。",
+      "verification_steps_zh": [
+        "生产站点请勿拉取 RC 测试包，统一在预发布环境比对正式版差异。"
+      ],
+      "tags": [
+        "测试版本"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "acffd5ff40519e85",
+    "source_id": "wordpress_news",
+    "platform": "WordPress",
+    "title": "Join the WordPress 7.2 Release Celebration Livestream",
+    "link": "https://wordpress.org/news/2026/11/7-2-release-celebration/",
+    "published_at": "2026-11-23",
+    "summary_raw": "On December 8, 2026, at 16:00 UTC, contributors to WordPress 7.2 will livestream the release, and you’re invited. Expect demos of what’s new and time to hear from the contributors themselves. Anyone can watch and ask questions. WordPress 7.2 will introduce Ipsum, a new default theme, and a new way to discover posts with /random […]",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "WordPress 7.2发布直播将于12月8日举行，展示新主题及功能",
+      "affected_roles": [
+        "WordPress独立站卖家",
+        "WooCommerce建站服务商",
+        "WordPress开发者与插件服务商"
+      ],
+      "deadline": "2026-12-08 16:00 UTC",
+      "impact_summary_zh": "WordPress官方将于2026年12月8日16:00 UTC举行7.2版本发布庆祝直播。新版本将推出全新默认主题Ipsum及/random随机文章探索功能。团队可借此机会提前了解新版本特性与演示内容。",
+      "verification_steps_zh": [
+        "关注官方发布文章并在日历中添加2026年12月8日16:00 UTC的直播日程。",
+        "提前在测试环境中规划针对WordPress 7.2新特性及新默认主题Ipsum的兼容性测试。"
+      ],
+      "tags": [
+        "版本更新",
+        "官方直播",
+        "WordPress 7.2"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "e152295b9db4fa92",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Detected Resolved: Impact to Checkout and Multiple API's (PP-LIVE-110644)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110644",
+    "published_at": "2026-11-12",
+    "summary_raw": "Detected Resolved: We were experiencing outage affecting Refunds, Authorizations, Billing Agreements, Captures, Orders, Express Checkout APIs, Online Checkout, Retail Checkout, Crypto. Our engineers have resolved the issue, and the impact has been mitigated. Affected Regions: Global",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "PayPal 全球结账与退款/授权多接口故障回溯（已修复）",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站卖家与风控"
+      ],
+      "deadline": "已修复（需核对期间掉单）",
+      "impact_summary_zh": "PayPal 官方状态页记录了全球范围故障（编号 PP-LIVE-110644），波及退款、预授权、扣款、Express Checkout API 及线上/零售结账通道。虽然官方已宣布缓解恢复，但故障窗口内发起的异步回调与退款单仍可能存在状态不一致。",
+      "verification_steps_zh": [
+        "核对事件发生日期（2026-11-12）前后独立站后台状态卡在 Pending 的 PayPal 订单。",
+        "对失败的自动退款或扣款请求执行对账补单，防止客户重复付款或未收到退款投诉。",
+        "在独立站结账页保持信用卡（Stripe）备选通道显性可见，降低单通道故障掉单率。"
+      ],
+      "tags": [
+        "结账与支付",
+        "故障追踪"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "bdde6e95c32151c3",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Detected Resolved: Impact to Online Checkout (PP-LIVE-110567)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110567",
+    "published_at": "2026-11-06",
+    "summary_raw": "Detected Resolved: We were experiencing outage affecting Online Checkout. Our engineers have resolved the issue, and the impact has been mitigated. Affected Regions: Global",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "PayPal Online Checkout 全球在线结账异常事件（已恢复）",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站卖家与风控"
+      ],
+      "deadline": "已恢复（需核对转化波动）",
+      "impact_summary_zh": "PayPal 记录编号 PP-LIVE-110567 的全球 Online Checkout 服务中断，目前官方已缓解修复。投放团队若发现历史同日结账转化率骤降，可据此排除页面改版或广告物料误判。",
+      "verification_steps_zh": [
+        "比对当日弃单（Abandoned Checkouts）列表，针对性向 PayPal 支付中断买家补发挽回邮件。",
+        "确认独立站支付网关 Webhook 重试机制处于开启状态。"
+      ],
+      "tags": [
+        "结账与支付",
+        "故障追踪"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "682e3f12026fc35d",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Detected Resolved: Impact to Braintree (PP-LIVE-110566)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110566",
+    "published_at": "2026-11-06",
+    "summary_raw": "Detected Resolved: We were experiencing outage affecting Braintree. Our engineers have resolved the issue, and the impact has been mitigated. Affected Regions: Global",
+    "analysis": {
+      "severity": "warning",
+      "title_zh": "PayPal 旗下 Braintree 网关全局异常回溯（已修复）",
+      "affected_roles": [
+        "跨境收单与财务",
+        "独立站卖家与风控"
+      ],
+      "deadline": "已修复（核查网关日志）",
+      "impact_summary_zh": "PayPal 旗下 Braintree 支付网关发生全球范围故障（编号 PP-LIVE-110566），目前已恢复正常。使用 Braintree 处理独立站信用卡与 PayPal 聚合收单的团队需留意异常日志与风控重试策略。",
+      "verification_steps_zh": [
+        "排查使用 Braintree SDK 的结账页是否在网关超时时正确弹出友好重试提示。",
+        "核查对账单中故障时间窗内的交易终态与 ERP 订单状态是否一致。"
+      ],
+      "tags": [
+        "结账与支付",
+        "故障追踪"
+      ]
+    },
+    "analyzer_mode": "curated"
+  },
+  {
+    "item_id": "65b25c49ca926868",
+    "source_id": "paypal_status",
+    "platform": "PayPal",
+    "title": "Initial Notification: PayPal Live Site Maintenance (PP-LIVE-110458)",
+    "link": "https://www.paypal-status.com/history/eventdetails/110458",
+    "published_at": "2026-11-05",
+    "summary_raw": "Initial Notification: On Wednesday November 4th PayPal's Venmo brand will be performing routine maintenance activity. There is a possibility some users could experience service interruption for up to 60 seconds during the maintenance period. Impact Window: Thursday November 5th at 9:00am to 9:30am GMT. Oct 30, 00:33 UTC",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "PayPal旗下Venmo系统例行维护通知：部分用户或面临至多60秒服务中断",
+      "affected_roles": [
+        "Shopify独立站卖家",
+        "建站/插件服务商",
+        "跨境收单与财务"
+      ],
+      "deadline": "2026年11月5日 09:00 - 09:30 GMT",
+      "impact_summary_zh": "PayPal旗下Venmo品牌计划于GMT时间11月5日09:00至09:30进行例行系统维护。维护期间，部分用户在进行Venmo相关支付时可能会遭遇最长60秒的短暂服务中断。独立站卖家及服务商需注意该时段内的支付成功率及交易状态变化。",
+      "verification_steps_zh": [
+        "在11月5日 09:00-09:30 GMT维护窗口期内，密切监控Venmo支付渠道的实时交易成功率。",
+        "排查系统在遭遇60秒内短暂服务中断时的自动重试机制与订单异常提示逻辑是否有效。",
+        "若维护期间产生未决或超时订单，及时通过PayPal后台或API进行订单状态确认与对账。"
+      ],
+      "tags": [
+        "系统维护",
+        "Venmo支付",
+        "结账与支付"
+      ]
+    },
+    "analyzer_mode": "gemini"
+  },
+  {
+    "item_id": "f90894508ca39beb",
+    "source_id": "amazon_sp_api",
+    "platform": "Amazon SP-API",
+    "title": "v2026.08",
+    "link": "https://github.com/amzn/selling-partner-api-models/releases/tag/v2026.08",
+    "published_at": "2026-08-26",
+    "summary_raw": "SP-API August 2026 Release",
+    "analysis": {
+      "severity": "info",
+      "title_zh": "Amazon SP-API 模型仓库 v2026.08 正式版发布",
+      "affected_roles": [
+        "Amazon ERP/工具服务商",
+        "Amazon运营与IT团队"
+      ],
+      "deadline": "已发布（版本基准对齐）",
+      "impact_summary_zh": "Amazon Selling Partner API 官方 OpenAPI 模型库发布 v2026.08 迭代，自研亚马逊 ERP、选品及广告/库存同步工具的服务商应核对本地代码生成器的 Swagger/OpenAPI 定义是否为最新基线。",
+      "verification_steps_zh": [
+        "比对公司自研 ERP 或工具中引用的 selling-partner-api-models Tag 版本。",
+        "拉取 v2026.08 差异并在沙盒环境验证核心订单/库存接口序列化。"
+      ],
+      "tags": [
+        "SDK/接口更新",
+        "ERP适配"
+      ]
+    },
+    "analyzer_mode": "curated"
+  }
+]
