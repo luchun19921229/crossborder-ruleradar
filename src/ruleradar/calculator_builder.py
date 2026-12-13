@@ -239,21 +239,20 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
   <div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) closeQrModal()">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="qrModalTitle">微信扫码 / 添加顾问开通</h3>
+        <h3 id="qrModalTitle">在线订阅 / 商务对接开通</h3>
         <button class="btn" onclick="closeQrModal()">关闭</button>
       </div>
       <div id="qrWrap" style="text-align:center;">
-        <img id="qrImg" src="{qr_image}" alt="收款二维码" onerror="this.style.display='none';document.getElementById('qrFallback').style.display='block';" style="max-width:210px;border-radius:12px;margin:0 auto;display:block;" />
-        <div id="qrFallback" style="display:none;background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
-          暂未上传收款二维码图片，请直接点击下方按钮复制微信号添加开通。
+        <div id="qrFallback" style="background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
+          请直接点击下方按钮复制对接说明，在原交易平台站内私信或项目仓库提交开通。
         </div>
       </div>
       <div class="meta-box">
-        <div><strong>对接微信号：</strong><span id="wxIdText">{contact_wechat}</span></div>
+        <div><strong>对接方式：</strong><span id="wxIdText">{contact_wechat}</span></div>
         <div><strong>备注暗号：</strong>RuleRadar 计算器（免费领今日 9 大平台合规清单）</div>
         <div style="color:var(--muted);">{cta_note}</div>
       </div>
-      <button class="btn btn-primary" onclick="copyWechat()">一键复制微信号</button>
+      <button class="btn btn-primary" onclick="copyWechat()">一键复制对接说明</button>
     </div>
   </div>
 
@@ -385,7 +384,7 @@ def build_calculator_page(config: dict, dist_dir: Path) -> Path:
 
     function copyWechat() {{
       const txt = document.getElementById('wxIdText').textContent;
-      copyTextWithFallback(txt, '已复制微信号：' + txt);
+      copyTextWithFallback(txt, '已复制对接说明：' + txt);
     }}
 
     inputs.forEach(id => document.getElementById(id).addEventListener('input', calc));

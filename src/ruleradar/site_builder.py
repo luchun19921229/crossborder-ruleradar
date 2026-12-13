@@ -397,18 +397,17 @@ def build_static_site(
         <h3 id="subModalTitle">开通 RuleRadar 每日群推送</h3>
         <button class="btn" onclick="closeModal('subscribeModal')">关闭</button>
       </div>
-      <p style="font-size:14px;color:var(--muted);">扫码付款或添加顾问微信发送您的 <strong>飞书 / 企微群机器人 Webhook</strong>（或定制需求），即刻开通服务：</p>
+      <p style="font-size:14px;color:var(--muted);">下单后通过购买平台站内私信或 GitHub Issues 发送您的 <strong>飞书 / 企微群机器人 Webhook</strong>（或定制需求），即刻开通服务：</p>
       <div id="subQrWrap" style="text-align:center;">
-        <img src="{qr_image}" alt="微信/支付宝收款码" onerror="this.style.display='none';document.getElementById('subQrFallback').style.display='block';" style="max-width:200px;border-radius:10px;margin:0 auto;display:block;" />
-        <div id="subQrFallback" style="display:none;background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
-          暂未配置收款码图片，请点击下方按钮复制微信号直接添加开通。
+        <div id="subQrFallback" style="background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
+          请点击下方按钮复制对接说明，在原交易平台站内私信或项目仓库提交开通。
         </div>
       </div>
       <div class="meta-box">
-        <div><strong>对接微信：</strong><span id="wxContactId">{contact_wechat}</span></div>
+        <div><strong>对接方式：</strong><span id="wxContactId">{contact_wechat}</span></div>
         <div><strong>备注暗号：</strong>RuleRadar（免费领今日 9 大平台合规网页/Markdown清单）</div>
       </div>
-      <button class="btn btn-primary" onclick="copyContactWechat()">一键复制微信号</button>
+      <button class="btn btn-primary" onclick="copyContactWechat()">一键复制对接说明</button>
       <p style="font-size:12px;color:var(--muted);">{cta_note}</p>
     </div>
   </div>
@@ -533,7 +532,7 @@ def build_static_site(
 
     function copyContactWechat() {{
       const txt = document.getElementById('wxContactId').textContent;
-      copyTextWithFallback(txt, '已复制微信号：' + txt);
+      copyTextWithFallback(txt, '已复制对接说明：' + txt);
     }}
 
     document.querySelectorAll('#platformFilters .filter-btn').forEach(btn => {{

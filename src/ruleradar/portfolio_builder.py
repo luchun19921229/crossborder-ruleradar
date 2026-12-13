@@ -177,17 +177,16 @@ def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
         <button class="btn" style="margin-top:0;padding:6px 12px;" onclick="closeQuoteModal()">关闭</button>
       </div>
       <div style="text-align:center;">
-        <img src="{qr_image}" alt="收款二维码" onerror="this.style.display='none';document.getElementById('quoteQrFallback').style.display='block';" style="max-width:200px;border-radius:10px;margin:0 auto;display:block;" />
-        <div id="quoteQrFallback" style="display:none;background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
-          暂未上传收款码图片，请点击下方按钮复制微信号直接发需求评估。
+        <div id="quoteQrFallback" style="background:var(--surface-2);border:1px dashed var(--warning);border-radius:10px;padding:10px;font-size:12px;color:#ffe7bf;">
+          请点击下方按钮复制对接说明，在购买平台站内私信直接发送脱敏需求评估。
         </div>
       </div>
       <div class="meta-box">
-        <div><strong>对接微信号：</strong><span id="quoteWxId">{contact_wechat}</span></div>
+        <div><strong>对接方式：</strong><span id="quoteWxId">{contact_wechat}</span></div>
         <div><strong>沟通捷径：</strong>直接发「目标网址/脱敏表格列头/想实现的效果」，10分钟出可行性答复</div>
         <div style="color:var(--muted);">{cta_note}</div>
       </div>
-      <button class="btn btn-primary" onclick="copyQuoteWechat()">一键复制微信号</button>
+      <button class="btn btn-primary" onclick="copyQuoteWechat()">一键复制对接说明</button>
     </div>
   </div>
 
@@ -202,7 +201,7 @@ def build_portfolio_page(config: dict, dist_dir: Path) -> Path:
     }}
     function copyQuoteWechat() {{
       const txt = document.getElementById('quoteWxId').textContent;
-      copyTextWithFallback(txt, '已复制微信号：' + txt);
+      copyTextWithFallback(txt, '已复制对接说明：' + txt);
     }}
   </script>
 </body>

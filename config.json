@@ -66,7 +66,7 @@
       "desc": "多表财务对账清洗脚本 / 定制毛利 Web 计算器"
     }
   },
-  "payment_qr_image": "./qr-pay.png",
-  "contact_wechat": "扫码付款备注或私信对接（保护隐私不公开手机号）",
+  "payment_qr_image": "",
+  "contact_wechat": "请通过原购买平台站内私信或 GitHub Issues 提交开通说明（保护隐私不公开个人手机号）",
   "cta_note": "拍下 ¥19.9 当天免费代配群机器人（3分钟搞定，无需店铺账密）；7天内未收到真实官方更新全额退款。"
 }
